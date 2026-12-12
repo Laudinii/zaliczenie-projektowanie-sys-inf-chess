@@ -14,6 +14,8 @@
   };
   const PROMOTION_TYPES = ['q', 'r', 'b', 'n'];
   const CAPTURED_ORDER = 'qrbnp';
+  const BOT_COLOR = 'b'; // wybór koloru dojdzie w panelu ustawień (Zadanie 6)
+  const BOT_DELAY = { min: 300, max: 600 }; // ms
 
   const boardElement = document.getElementById('board');
   const ranksElement = document.getElementById('board-ranks');
@@ -24,6 +26,7 @@
     w: document.getElementById('captured-white'),
     b: document.getElementById('captured-black'),
   };
+  const levelSelect = document.getElementById('bot-level');
   const promotionDialog = document.getElementById('promotion-dialog');
   const promotionChoices = document.getElementById('promotion-choices');
 
@@ -65,8 +68,11 @@
 
   // --- Rysowanie ---
 
+  const isBotTurn = () => game.turn() === BOT_COLOR && game.status() === 'playing';
+
   function renderBoard() {
     const board = game.board();
+    boardElement.classList.toggle('board--locked', isBotTurn());
     const checkedColor = game.inCheck() ? game.turn() : null;
 
     squareButtons.forEach((button, position) => {
@@ -102,7 +108,8 @@
 
   function statusText() {
     const whiteToMove = game.turn() === 'w';
-    const turnText = whiteToMove ? 'Ruch białych' : 'Ruch czarnych';
+    let turnText = whiteToMove ? 'Ruch białych' : 'Ruch czarnych';
+    if (isBotTurn()) turnText = 'Bot myśli…';
     switch (game.status()) {
       case 'checkmate': return `Mat! Wygrywają ${whiteToMove ? 'czarne' : 'białe'}`;
       case 'stalemate': return 'Pat. Remis';
@@ -153,7 +160,7 @@
   }
 
   function onSquareClick(square) {
-    if (game.status() !== 'playing') return;
+    if (game.status() !== 'playing' || isBotTurn()) return;
 
     const target = targets.find((move) => move.to === square);
     if (target) {
@@ -185,6 +192,40 @@
     selected = null;
     targets = [];
     render();
+    if (isBotTurn()) playBotMove();
+  }
+
+  // --- Bot ---
+
+  // Web Worker nie działa po otwarciu strony z pliku (file://). Wtedy bot liczy
+  // w głównym wątku: gra działa, ale na trudnym strona może na chwilę przestać reagować.
+  function createBotWorker() {
+    try {
+      return new Worker('js/ai-worker.js');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let botWorker = createBotWorker();
+
+  function computeBotMove(level) {
+    if (!botWorker) return Promise.resolve(bestMove(game, level));
+    return new Promise((resolve) => {
+      botWorker.onmessage = ({ data }) => resolve(data);
+      botWorker.onerror = () => {
+        botWorker.terminate();
+        botWorker = null;
+        resolve(bestMove(game, level));
+      };
+      botWorker.postMessage({ game, level });
+    });
+  }
+
+  async function playBotMove() {
+    const delay = BOT_DELAY.min + Math.random() * (BOT_DELAY.max - BOT_DELAY.min);
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    playMove(await computeBotMove(levelSelect.value));
   }
 
   // --- Promocja ---

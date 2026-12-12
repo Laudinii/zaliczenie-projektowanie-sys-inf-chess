@@ -30,7 +30,8 @@ g.history();               // ['e4', 'e5', 'Nf3', ...]
 g.clone();
 
 // ai.js
-bestMove(game, level);     // level: 'easy' | 'medium' | 'hard'
+bestMove(game, level);     // level: 'easy' | 'medium' | 'hard'; ruch albo null po końcu gry
+                           // w przeglądarce liczy to Web Worker: js/ai-worker.js
 
 // ranking.js
 saveResult(result); getResults(level?); clearResults();
@@ -39,6 +40,8 @@ saveResult(result); getResults(level?); clearResults();
 ## Testy
 - `node tests/perft.js` – perft z pozycji startowej musi dać 20 / 400 / 8902 / 197281
   dla głębokości 1–4. Uruchom po każdej zmianie w chess.js.
+- `node tests/ai.js` – bot: legalne ruchy, wiszący hetman, mat w jednym. Uruchom po każdej
+  zmianie w ai.js lub chess.js (ai.js używa też wewnętrznych metod Chess, np. `_make`).
 - Zmiany w UI sprawdzam ręcznie w przeglądarce (Live Server).
 
 ## Sposób pracy

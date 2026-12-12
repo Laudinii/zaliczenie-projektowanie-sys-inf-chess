@@ -59,6 +59,10 @@
   touch-action: manipulation;
 }
 
+.board--locked .square {
+  cursor: default;
+}
+
 .square--light {
   background-color: var(--square-light);
 }
@@ -149,6 +153,11 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
+}
+
+.game-field {
+  display: grid;
+  gap: 0.35rem;
 }
 
 .game-button:hover {
