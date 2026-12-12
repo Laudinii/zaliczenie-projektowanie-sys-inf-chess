@@ -1,0 +1,84 @@
+
+> <ide_selection>The user selected the lines 201 to 201 from
+  f:\projects\studia-zaliczenie-projekt-sys-inf\zaliczenie-projektowanie-sys-in
+  f-chess\docs\plan.md:
+  > Zrób Zadanie 6 z docs/plan.md. Panel ustawień w zakładce Graj: poziom bota
+  (łatwy / średni / trudny), kolor gracza (białe / czarne / losowo), czas (bez
+  limitu / 3 / 5 / 10 min na gracza), nick gracza (zapamiętany w localStorage),
+  przyciski „Nowa gra” i „Poddaj się”. Zegar dla obu stron liczony z różnicy
+  Date.now(), a nie z sumowania tyknięć; koniec czasu to przegrana. Ekran końca
+  gry z wynikiem i powodem (mat, pat, remis, czas, poddanie) i przyciskiem
+  „Zagraj ponownie”. Na końcu partii wywołaj saveResult() dokładnie raz (na
+  razie może to być prosta implementacja w ranking.js).
+
+  This may or may not be related to the current task.</ide_selection>
+
+> > Zrób Zadanie 6 z docs/plan.md. Panel ustawień w zakładce Graj: poziom bota
+  (łatwy / średni / trudny), kolor gracza (białe / czarne / losowo), czas (bez
+  limitu / 3 / 5 / 10 min na gracza), nick gracza (zapamiętany w localStorage),
+  przyciski „Nowa gra” i „Poddaj się”. Zegar dla obu stron liczony z różnicy
+  Date.now(), a nie z sumowania tyknięć; koniec czasu to przegrana. Ekran końca
+  gry z wynikiem i powodem (mat, pat, remis, czas, poddanie) i przyciskiem
+  „Zagraj ponownie”. Na końcu partii wywołaj saveResult() dokładnie raz (na
+  razie może to być prosta implementacja w ranking.js).
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● Mam cały obraz. Zaczynam od HTML, CSS i rankingu, potem zmieniam game.js.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Upraszczam jeden warunek i testuję w prawdziwym Chrome, z botem o ustalonych
+  ruchach i sterowanym Date.now().
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Wszystko przechodzi. Poprawiam interpunkcję w statusie („Remis Pat: …”) i
+  sprawdzam wygląd.
+
+  Read 3 files, ran 1 shell command (ctrl+o to expand)
+
+● Wygląd jest dobry. Błędy z drugiego przebiegu biorą się z testu: profil Chrome
+  zachował wpis z pierwszego uruchomienia, więc liczniki przesunęły się o
+  jeden. Powtarzam na czystym profilu.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Zadanie 6 jest gotowe i spełnia wszystkie kryteria akceptacji. Sprawdziłem je
+  automatycznie w Chrome: mat w obie strony, pat, remis, koniec czasu u gracza i
+  u bota, poddanie oraz nowa gra w trakcie myślenia bota. Testy tests/ai.js i
+  tests/perft.js też przechodzą. Commita nie robiłem.
+
+  Zmienione pliki
+
+  - index.html: panel ustawień, paski z nazwą i zegarem nad i pod planszą, okno
+    końca gry.
+  - js/game.js: start i koniec partii, zegar, gra dowolnym kolorem. Każda partia
+    kończy się w jednej funkcji, finishGame(), więc saveResult() wywołuje się
+    dokładnie raz.
+  - js/ranking.js: proste saveResult, getResults i clearResults. Rekord ma już
+    format z Zadania 7, razem z punktami.
+  - css/board.css i css/style.css: wygląd nowych elementów w obu motywach. Zegar
+    zmienia kolor na czerwony poniżej 30 sekund.
+  - CLAUDE.md: opis pól przekazywanych do saveResult().
+
+  Jak to działa
+
+  - Po wejściu na stronę od razu trwa partia: średni bot, grasz białymi, bez
+    limitu czasu.
+  - Nick działa od razu, także w trakcie partii. Poziom, kolor i czas zmieniają
+    się dopiero po „Nowa gra”. Pusty nick zapisuje się jako „Gracz”.
+  - „Nowa gra” w trakcie partii porzuca ją bez wpisu w rankingu, więc da się tak
+    uniknąć porażki. Jeśli ma się liczyć jako poddanie, to mała zmiana.
+  - „Poddaj się” działa od razu, bez pytania o potwierdzenie.
+  - Koniec czasu to zawsze przegrana, zgodnie z planem. W oficjalnych przepisach
+    bywa remisem, gdy rywal nie ma czym dać mata.
+
+  Do sprawdzenia ręcznie
+
+  1. Zagraj z limitem 3 min, przejdź na minutę do innej karty przeglądarki i
+     sprawdź zegar po powrocie. W teście tylko przesuwałem Date.now().
+  2. Zagraj kilka ruchów czarnymi na poziomie trudnym.
+  3. Doprowadź do końca czasu przy otwartym oknie promocji. Okno powinno się
+     zamknąć i ustąpić ekranowi końca gry.
+  4. Obejrzyj ekran końca gry w jasnym motywie i na telefonie.

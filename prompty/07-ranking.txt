@@ -1,0 +1,74 @@
+
+> <ide_selection>The user selected the lines 215 to 215 from
+  f:\projects\studia-zaliczenie-projekt-sys-inf\zaliczenie-projektowanie-sys-in
+  f-chess\docs\plan.md:
+  > Zrób Zadanie 7 z docs/plan.md: dokończ js/ranking.js i zakładkę Ranking.
+  Rekord w localStorage pod kluczem szachy.results: { id, date, nick, level,
+  color, result: 'win'|'loss'|'draw', reason, moves, duration, points }.
+  Punkty: wygrana 1 / 3 / 5 pkt za poziom łatwy / średni / trudny, remis
+  połowa, porażka 0. Zakładka: filtry według poziomu (Wszystkie / Łatwy /
+  Średni / Trudny), tabela partii sortowana po kliknięciu w nagłówek,
+  podsumowanie (suma punktów, wygrane / remisy / porażki, % wygranych na każdy
+  poziom, najszybszy mat), tabela nicków według punktów, przycisk „Wyczyść
+  ranking” z potwierdzeniem. Odczyt odporny na uszkodzone dane (JSON.parse w
+  try/catch). Ranking odświeża się sam po zakończeniu partii.
+
+  This may or may not be related to the current task.</ide_selection>
+
+> > Zrób Zadanie 7 z docs/plan.md: dokończ js/ranking.js i zakładkę Ranking.
+  Rekord w localStorage pod kluczem szachy.results: { id, date, nick, level,
+  color, result: 'win'|'loss'|'draw', reason, moves, duration, points }.
+  Punkty: wygrana 1 / 3 / 5 pkt za poziom łatwy / średni / trudny, remis
+  połowa, porażka 0. Zakładka: filtry według poziomu (Wszystkie / Łatwy /
+  Średni / Trudny), tabela partii sortowana po kliknięciu w nagłówek,
+  podsumowanie (suma punktów, wygrane / remisy / porażki, % wygranych na każdy
+  poziom, najszybszy mat), tabela nicków według punktów, przycisk „Wyczyść
+  ranking” z potwierdzeniem. Odczyt odporny na uszkodzone dane (JSON.parse w
+  try/catch). Ranking odświeża się sam po zakończeniu partii.
+
+  Searched for 2 patterns, read 1 file, ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+● Mam już kontekst: zapis wyników i saveResult() w grze działają, brakuje
+  walidacji wpisów i całej zakładki.
+
+  Read 1 file (ctrl+o to expand)
+
+● Błąd jest w moim serwerze testowym (źle obsługuje /?…), nie na stronie.
+  Poprawiam i ponawiam test.
+
+  Read 3 files, ran 1 shell command (ctrl+o to expand)
+
+● Zadanie 7 jest gotowe: zakładka Ranking działa i odświeża się sama po
+  zakończeniu partii. Sprawdziłem ją automatycznie w Chrome, bez błędów w
+  konsoli. Test objął filtry, sortowanie każdej kolumny, poddanie prawdziwej
+  partii, odświeżenie strony, uszkodzone dane i czyszczenie rankingu.
+
+  Zmienione pliki
+  - js/ranking.js: sprawdzanie wpisów przy odczycie i cała obsługa zakładki.
+    Niepoprawny JSON daje pusty ranking, a pojedyncze zepsute wpisy są pomijane.
+  - index.html: treść zakładki i okienko potwierdzenia czyszczenia.
+  - css/style.css: style rankingu.
+  - css/board.css: czerwony przycisk w okienku czyszczenia.
+
+  Jak to działa
+  - Filtr poziomu zmienia całą zakładkę: podsumowanie, graczy i partie.
+    Wyjątkiem jest procent wygranych, który zawsze pokazuje wszystkie trzy
+    poziomy.
+  - Najszybszy mat to Twoja wygrana matem w najmniejszej liczbie ruchów, a przy
+    równej liczbie decyduje krótszy czas.
+  - Sortowanie: domyślnie najnowsze partie są na górze. Drugi klik w ten sam
+    nagłówek odwraca kolejność.
+  - „Wyczyść ranking” usuwa wyniki ze wszystkich poziomów, niezależnie od
+    filtra.
+  - Zepsute wpisy znikają z localStorage na stałe przy zapisie następnej partii.
+
+  Do sprawdzenia ręcznie
+  1. Dograj partię do mata i zobacz, czy wpis i „Najszybszy mat” się zgadzają.
+  2. Obejrzyj zakładkę w trybie dziennym, bo na zrzutach widziałem tylko nocny.
+  3. Na telefonie przewiń tabele palcem w bok, bo nie mieszczą się na szerokość
+     ekranu.
+  4. W DevTools wpisz localStorage.setItem('szachy.results', '{zepsute') i
+     odśwież stronę. Ranking powinien być pusty, a gra działać. To kasuje obecne
+     wyniki.
+
+  Commita nie robiłem.

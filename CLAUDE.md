@@ -35,6 +35,9 @@ bestMove(game, level);     // level: 'easy' | 'medium' | 'hard'; ruch albo null 
 
 // ranking.js
 saveResult(result); getResults(level?); clearResults();
+// result: {nick, level, color: 'w'|'b', result: 'win'|'loss'|'draw', reason, moves, duration}
+// reason: 'checkmate' | 'stalemate' | 'draw' | 'timeout' | 'resignation'
+// moves = pełne ruchy, duration = sekundy; saveResult dopisuje id, date i points
 ```
 
 ## Testy

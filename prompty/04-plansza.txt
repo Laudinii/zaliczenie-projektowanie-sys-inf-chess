@@ -1,0 +1,82 @@
+
+> <ide_selection>The user selected the lines 175 to 175 from
+  f:\projects\studia-zaliczenie-projekt-sys-inf\zaliczenie-projektowanie-sys-in
+  f-chess\docs\plan.md:
+  > Zrób Zadanie 4 z docs/plan.md: w js/game.js i css/board.css zrób
+  interaktywną planszę w zakładce Graj, na razie dla dwóch graczy przy jednym
+  komputerze. Siatka CSS 8×8 z opisem kolumn i rzędów, figury Unicode z
+  font-variant-emoji: text. Ruch klik-klik: zaznaczenie figury, podświetlenie
+  legalnych pól (kropka na pustym, obwódka przy biciu), klik w cel. Podświetl
+  ostatni ruch i króla w szachu. Okienko wyboru figury przy promocji. Panel
+  boczny: historia ruchów w notacji SAN w parach, zbite figury, status („Ruch
+  białych”, „Szach!”, „Mat”). Przycisk obrócenia planszy. Plansza skaluje się
+  do szerokości ekranu i używa zmiennych motywu. Pola mają aria-label, np. „e4,
+  biały skoczek”.
+
+  This may or may not be related to the current task.</ide_selection>
+
+> > Zrób Zadanie 4 z docs/plan.md: w js/game.js i css/board.css zrób
+  interaktywną planszę w zakładce Graj, na razie dla dwóch graczy przy jednym
+  komputerze. Siatka CSS 8×8 z opisem kolumn i rzędów, figury Unicode z
+  font-variant-emoji: text. Ruch klik-klik: zaznaczenie figury, podświetlenie
+  legalnych pól (kropka na pustym, obwódka przy biciu), klik w cel. Podświetl
+  ostatni ruch i króla w szachu. Okienko wyboru figury przy promocji. Panel
+  boczny: historia ruchów w notacji SAN w parach, zbite figury, status („Ruch
+  białych”, „Szach!”, „Mat”). Przycisk obrócenia planszy. Plansza skaluje się
+  do szerokości ekranu i używa zmiennych motywu. Pola mają aria-label, np. „e4,
+  biały skoczek”.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Znam już silnik i szkielet strony. Piszę planszę.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Zachowanie się zgadza. Teraz wygląd.
+
+  Read 4 files (ctrl+o to expand)
+
+● Plansza wygląda dobrze, ale czarne figury na ciemnym tle wyglądają jak białe,
+  więc daję im tło w kolorze pola. Zrzuty „jasne” wyszły ciemne, bo
+  przeładowanie przywróciło motyw systemowy, dlatego je powtórzę. · summary
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+● Zadanie 4 jest gotowe: w zakładce Graj można rozegrać całą partię we dwoje
+  przy jednym komputerze.
+
+  Sprawdziłem to prawdziwymi kliknięciami w Chrome:
+  - Ruchy: mat szewski, krótka roszada białych, bicie w przelocie, szach i
+    promocja na skoczka działają.
+  - Plansza: działa anulowanie promocji i granie na obróconej planszy. Po macie
+    plansza nie reaguje na kliknięcia.
+  - Wygląd: obejrzałem komputer w obu motywach i telefon (360 px) w ciemnym.
+    Przy 360 i 320 px strona nie przewija się w bok.
+  - Błędy: konsola jest czysta, a node tests/perft.js przechodzi.
+
+  Zmienione pliki
+
+  - js/game.js: plansza, ruchy, promocja i panel boczny.
+  - css/board.css: wygląd planszy, figur, panelu i okienka promocji.
+  - index.html: elementy planszy i panelu oraz okienko promocji.
+  - css/style.css: nowe zmienne kolorów figur i podświetleń w obu motywach.
+
+  Warto wiedzieć
+
+  - Nowa partia: na razie trzeba odświeżyć stronę, bo przycisk „Nowa gra” jest w
+    Zadaniu 6.
+  - Remis: status pokazuje samo „Remis”, bez powodu, bo silnik go nie podaje.
+    Przyda się to w Zadaniu 6.
+  - Klawiatura: pola są zwykłymi przyciskami, więc działają Tab i Enter.
+    Poruszanie się strzałkami można dodać w Zadaniu 10.
+
+  Do sprawdzenia ręcznie
+
+  1. Długa roszada i roszady czarnych.
+  2. Promocja na hetmana, także czarnym pionem.
+  3. Pat, np. 1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. h4 Rah6 5. Qxc7 f6 6. Qxd7+
+     Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6.
+  4. Wygląd na prawdziwym telefonie, zwłaszcza czy pionki nie zamieniają się w
+     emoji. Testowałem tylko w Chrome na Windows.
+
+  Commita nie robiłem. Pamiętaj o /export prompty/04-plansza.txt.

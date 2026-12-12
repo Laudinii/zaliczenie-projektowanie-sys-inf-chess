@@ -10,6 +10,8 @@
   --text-muted: #53615a;
   --accent: #2f6b4f;
   --on-accent: #ffffff;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
 
   --square-light: #e6eadd;
   --square-dark: #7b9a83;
@@ -36,6 +38,8 @@
   --text-muted: #9fada5;
   --accent: #82c6a3;
   --on-accent: #10201a;
+  --danger: #f2a097;
+  --on-danger: #2b0f0c;
 
   --square-light: #b7c4b7;
   --square-dark: #56745f;
@@ -74,10 +78,20 @@ h3 {
 }
 
 button,
+input,
 select {
   font: inherit;
   color: inherit;
+}
+
+button,
+select {
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 
 :focus-visible {
@@ -176,6 +190,116 @@ select {
 .placeholder {
   margin: 0;
   color: var(--text-muted);
+}
+
+/* Ranking */
+
+.ranking-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ranking-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ranking-filters [aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+#ranking h3 {
+  margin: 1.75rem 0 0.6rem;
+  font-size: 1.25rem;
+}
+
+.ranking-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin: 0 0 1.75rem;
+}
+
+.ranking-summary dt {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.ranking-summary dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.ranking-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ranking-table th,
+.ranking-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.ranking-table td {
+  border-top: 1px solid var(--border);
+}
+
+/* Kolumny z liczbami do prawej */
+.ranking-table--players :is(th, td):nth-child(n + 3),
+.ranking-table--games :is(th, td):nth-child(n + 7) {
+  text-align: right;
+}
+
+.ranking-table th button {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-weight: inherit;
+}
+
+.ranking-table th button:hover {
+  color: var(--accent);
+}
+
+/* Miejsce na strzałkę jest zawsze, żeby sortowanie nie zmieniało szerokości kolumn. */
+.ranking-table th button::after {
+  content: "▲";
+  display: inline-block;
+  width: 1.1em;
+  font-size: 0.75em;
+  text-align: right;
+  visibility: hidden;
+}
+
+.ranking-table th[aria-sort] button::after {
+  visibility: visible;
+}
+
+.ranking-table th[aria-sort="descending"] button::after {
+  content: "▼";
+}
+
+@media (max-width: 44rem) {
+  .ranking-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Na wąskim ekranie zakładki schodzą do osobnego wiersza. */

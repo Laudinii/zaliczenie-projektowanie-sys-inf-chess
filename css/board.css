@@ -15,7 +15,7 @@
   display: grid;
   grid-template-columns: var(--label-size) minmax(0, 1fr);
   /* Cała plansza ma się mieścić na ekranie także na wysokość. */
-  width: min(100%, max(17rem, 100vh - 12rem));
+  width: min(100%, max(17rem, 100vh - 17rem));
   margin: 0 auto;
 }
 
@@ -43,6 +43,47 @@
 .board-files {
   grid-column: 2;
   grid-template-columns: repeat(8, 1fr);
+}
+
+/* Nazwa i zegar gracza, nad i pod planszą */
+
+.player-bar {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0;
+}
+
+.player-bar__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-bar__clock {
+  padding: 0 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-bar__clock--active {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.player-bar__clock--low {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
 }
 
 /* Pola */
@@ -155,13 +196,43 @@
   border-radius: 6px;
 }
 
+.game-button:hover:enabled {
+  border-color: var(--accent);
+}
+
+.game-button--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.game-button--danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+}
+
+.game-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
 .game-field {
   display: grid;
   gap: 0.35rem;
 }
 
-.game-button:hover {
-  border-color: var(--accent);
+.game-field .game-button {
+  width: 100%;
+  min-width: 0;
+}
+
+.game-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 
 .move-history {
@@ -211,9 +282,9 @@
   content: "Brak";
 }
 
-/* Wybór figury przy promocji */
+/* Okienka: wybór figury przy promocji i koniec partii */
 
-.promotion {
+.game-dialog {
   max-width: calc(100vw - 2rem);
   padding: 1.25rem;
   background: var(--surface);
@@ -223,13 +294,24 @@
   text-align: center;
 }
 
-.promotion::backdrop {
+.game-dialog::backdrop {
   background: var(--backdrop);
 }
 
-.promotion h2 {
+.game-dialog h2 {
   margin: 0 0 1rem;
   font-size: 1.25rem;
+}
+
+.game-dialog p {
+  margin: 0 0 1.25rem;
+}
+
+.game-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
 }
 
 .promotion__choices {

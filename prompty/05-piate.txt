@@ -1,0 +1,104 @@
+
+> <ide_selection>The user selected the lines 188 to 188 from
+  f:\projects\studia-zaliczenie-projekt-sys-inf\zaliczenie-projektowanie-sys-in
+  f-chess\docs\plan.md:
+  > Zrób Zadanie 5 z docs/plan.md: zaimplementuj bestMove(game, level) w
+  js/ai.js. Łatwy: losowy legalny ruch z lekką preferencją bić. Średni:
+  minimax, głębokość 2, ocena materiału (P=100, N=320, B=330, R=500, Q=900).
+  Trudny: alfa-beta, głębokość 3–4, tablice pozycyjne (piece-square tables),
+  sortowanie ruchów (bicia najpierw). Bot ma odpowiadać w rozsądnym czasie;
+  jeśli trudny poziom blokuje interfejs, przenieś obliczenia do Web Workera.
+  Podłącz bota w game.js: ruch bota po krótkim opóźnieniu (300–600 ms), w tym
+  czasie status „Bot myśli…” i blokada planszy. Dodaj do tests/ prosty test w
+  Node: bot zawsze zwraca legalny ruch, a średni i trudny biorą wiszącego
+  hetmana.
+
+  This may or may not be related to the current task.</ide_selection>
+
+> > Zrób Zadanie 5 z docs/plan.md: zaimplementuj bestMove(game, level) w
+  js/ai.js. Łatwy: losowy legalny ruch z lekką preferencją bić. Średni:
+  minimax, głębokość 2, ocena materiału (P=100, N=320, B=330, R=500, Q=900).
+  Trudny: alfa-beta, głębokość 3–4, tablice pozycyjne (piece-square tables),
+  sortowanie ruchów (bicia najpierw). Bot ma odpowiadać w rozsądnym czasie;
+  jeśli trudny poziom blokuje interfejs, przenieś obliczenia do Web Workera.
+  Podłącz bota w game.js: ruch bota po krótkim opóźnieniu (300–600 ms), w tym
+  czasie status „Bot myśli…” i blokada planszy. Dodaj do tests/ prosty test w
+  Node: bot zawsze zwraca legalny ruch, a średni i trudny biorą wiszącego
+  hetmana.
+
+  Read 2 files, ran 3 shell commands (ctrl+o to expand)
+  ⎿  Loaded CLAUDE.md
+
+● Silnik mam przejrzany. Piszę bota: przeszukiwanie na kopii gry, z limitem
+  czasu i dogrywaniem wymian na trudnym poziomie. Od razu dodaję Web Worker.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Testy bota przechodzą. Jedno mnie niepokoi: trudny w końcówce zagrał Kb2
+  zamiast od razu promować. Sprawdzam, czy potrafi wygrane końcówki doprowadzić
+  do mata.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Samo hetman nie wystarcza, by zamatować przeciwnika, więc dodaję premię za
+  zbliżanie króla i głębokość 6 przy małej liczbie figur. Czas obliczeń w
+  końcówkach to ok. 20 ms, więc mam na to zapas. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Teraz wszystkie końcówki wygrywa. Podłączam interfejs.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Testy silnika i bota przechodzą. Sprawdzam jeszcze w prawdziwym Chrome, przez
+  serwer i przez file://: blokadę planszy, worker i płynność strony.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● Zadanie 5 jest zrobione: w zakładce Graj grasz białymi przeciwko botowi na
+  jednym z trzech poziomów. Testy bota i perft przechodzą. W Chrome sprawdziłem
+  kilka pierwszych ruchów na poziomie trudnym.
+
+  Jak gra bot
+
+  - Łatwy: losowy legalny ruch, w którym bicie jest 3 razy bardziej
+    prawdopodobne.
+  - Średni: minimax o głębokości 2, liczy tylko materiał. Przy równych ocenach
+    losuje.
+  - Trudny: alfa-beta o głębokości do 4, z tablicami pozycyjnymi i biciami na
+    początku. Ma limit 2,5 s na ruch; po jego upływie gra najlepszy ruch z
+    ostatniej ukończonej głębokości.
+
+  W partiach próbnych trudny wygrał wszystkie 6 (4 ze średnim, 2 z łatwym), a
+  średni obie z łatwym. Trudny odpowiadał zwykle w 0,2–0,5 s, najdłużej w 2,3 s.
+  Obliczenia idą w Web Workerze, więc strona nie zamarza.
+
+  Co dodałem poza treścią zadania
+
+  - Lista „Poziom bota” w panelu, bo bez niej nie dałoby się sprawdzić poziomów.
+    Zmiana działa od następnego ruchu bota. Kolor gracza i „Nowa gra” dojdą w
+    Zadaniu 6, na razie nową partię zaczyna odświeżenie strony.
+  - Dokańczanie wymian na trudnym: bot nie ocenia pozycji w środku serii bić,
+    więc nie oddaje figur za darmo.
+  - Końcówki na trudnym: początkowo bot nie zawsze umiał dać mata samym
+    hetmanem. Teraz przy najwyżej 6 figurach (z królami i pionami) liczy do
+    głębokości 6 i podchodzi królem.
+
+  Zmienione pliki
+
+  - Nowe: js/ai-worker.js i tests/ai.js.
+  - Zmienione: js/ai.js, js/game.js, index.html, css/board.css, css/style.css i
+    CLAUDE.md (opis testu i workera).
+
+  ai.js korzysta z wewnętrznych metod chess.js (np. _make), bo publiczne move()
+  za każdym razem liczy notację i jest za wolne. Po zmianach w chess.js
+  uruchamiaj więc oba testy.
+
+  Do sprawdzenia ręcznie
+
+  - [ ] Cała partia na każdym poziomie, aż do komunikatu o macie lub remisie.
+  - [ ] Twoja promocja, roszada i bicie w przelocie w partii z botem.
+  - [ ] Obrócenie planszy w trakcie „Bot myśli…”.
+  - [ ] Lista poziomów w jasnym motywie i na telefonie.
+  - [ ] Strona otwarta dwuklikiem (file://): gra działa, ale bez workera, więc
+    na trudnym może się na chwilę przyciąć.
