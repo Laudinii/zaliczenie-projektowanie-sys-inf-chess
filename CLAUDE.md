@@ -33,11 +33,24 @@ g.clone();
 bestMove(game, level);     // level: 'easy' | 'medium' | 'hard'; ruch albo null po końcu gry
                            // w przeglądarce liczy to Web Worker: js/ai-worker.js
 
+// board-view.js (wspólne rysowanie planszy dla game.js i rules.js)
+const render = createBoardView({boardElement, ranksElement, filesElement, onSquareClick});
+render(game, {flipped, selected, targets, lastMove});  // targets z legalMoves()
+createPiece({type, color}); PIECE_NAMES[color][type];
+
+// rules.js wstawia planszę do każdego <figure data-diagram="klucz" data-title="...">.
+// Pozycje (FEN) są w DIAGRAMS; na każdej muszą stać oba króle.
+
 // ranking.js
 saveResult(result); getResults(level?); clearResults();
 // result: {nick, level, color: 'w'|'b', result: 'win'|'loss'|'draw', reason, moves, duration}
 // reason: 'checkmate' | 'stalemate' | 'draw' | 'timeout' | 'resignation'
 // moves = pełne ruchy, duration = sekundy; saveResult dopisuje id, date i points
+
+// prompts.js (dane z eksportów w prompty/)
+const SESSIONS = [{ id, title, date, model, tool, goal, chats: [{role: 'user'|'assistant', content}] }];
+// id = nazwa pliku bez rozszerzenia, date = 'RRRR-MM-DD', bloki kodu w content między ```.
+// Pomijaj wywołania narzędzi, ich wyniki i znaczniki <ide_...>; wiersze złamane przez eksport sklejaj.
 ```
 
 ## Testy

@@ -1,0 +1,15 @@
+>Tworzymy projekt zaliczeniowy na zajęcia "Projektowanie systemów informatycznych". 
+Wymagania to: 
+
+* strona internetowa / gra na stronie - strona statyczna - użyjmy po prostu HTML i CSS i JS.
+* 4 zakładki
+* dzień / noc (zmiana light / dark mode)
+* prompty, kod html, licznik gry (ranking), model, środowisko etc.
+
+
+Napisz plan według którego wykonamy projekt krok po kroku. 
+Proponuję grę w szachy na stronie www. 4 zakładki to: 1. "Graj" (czyli główny widok gry z planszą gry, wyborem poziomu trudności (łatwy, średni, trudny) przeciwnika bota, czas itp.), 2. Ranking rozegranych gier względem trudności (zapisujmy w local storage), 3. Kod html do wglądu i historia naszych sesji promptowania jako czaty  z odpowiedziami, zróbmy je w acccordionach, po 1 accordionie na sesje i w nim czaty, 4. Zasady/ tutorial gry w szachy.
+
+●Poniżej plan od założeń po oddanie projektu, ułożony tak, żeby każda zakładka mogła powstawać równolegle.
+
+(plan został ostatecznie dodany w pliku .md)

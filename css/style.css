@@ -23,8 +23,16 @@
   --mark-target: rgb(20 45 33 / 50%);
   --backdrop: rgb(10 16 13 / 55%);
 
+  --bubble-user: #dbe9e0;
+  --code-keyword: #b3263a;
+  --code-title: #6f42c1;
+  --code-value: #005cc5;
+  --code-string: #0a4a80;
+  --code-tag: #1b6e33;
+
   --font-body: system-ui, "Segoe UI", Roboto, sans-serif;
   --font-title: Georgia, "Times New Roman", serif;
+  --font-code: ui-monospace, Consolas, Menlo, monospace;
   --content-width: 70rem;
 }
 
@@ -50,6 +58,13 @@
   --mark-check: rgb(208 44 38 / 90%);
   --mark-target: rgb(12 28 20 / 55%);
   --backdrop: rgb(0 0 0 / 65%);
+
+  --bubble-user: #2b4437;
+  --code-keyword: #ff8f87;
+  --code-title: #d2a8ff;
+  --code-value: #79c0ff;
+  --code-string: #a5d6ff;
+  --code-tag: #7ee787;
 }
 
 *,
@@ -201,19 +216,20 @@ button:disabled {
   gap: 0.75rem;
 }
 
-.ranking-filters {
+.ranking-filters,
+.code-files {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.ranking-filters [aria-pressed="true"] {
+:is(.ranking-filters, .code-files) [aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
 }
 
-#ranking h3 {
+:is(#ranking, #kod, #zasady) h3 {
   margin: 1.75rem 0 0.6rem;
   font-size: 1.25rem;
 }
@@ -294,6 +310,311 @@ button:disabled {
 
 .ranking-table th[aria-sort="descending"] button::after {
   content: "▼";
+}
+
+/* Podgląd kodu */
+
+.code-files {
+  margin-bottom: 1rem;
+}
+
+.code-message {
+  max-width: 45rem;
+  margin: 0;
+}
+
+.code-viewer {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.code-viewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.code-viewer__name {
+  font-weight: 600;
+}
+
+.code-viewer__pre {
+  max-height: min(36rem, 70vh);
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+pre,
+code {
+  font-family: var(--font-code);
+}
+
+/* Kolory highlight.js. Idą przez zmienne, więc zmieniają się razem z motywem. */
+.hljs-comment {
+  color: var(--text-muted);
+}
+
+.hljs-keyword,
+.hljs-meta,
+.hljs-variable.language_ {
+  color: var(--code-keyword);
+}
+
+.hljs-title,
+.hljs-built_in {
+  color: var(--code-title);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-number,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: var(--code-value);
+}
+
+.hljs-string,
+.hljs-regexp {
+  color: var(--code-string);
+}
+
+.hljs-name,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  color: var(--code-tag);
+}
+
+.hljs-subst {
+  color: var(--text);
+}
+
+/* Historia promptów */
+
+.prompt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.prompt-search {
+  display: grid;
+  flex: 0 1 24rem;
+  gap: 0.35rem;
+}
+
+.prompt-search input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Stała wysokość, żeby wynik wyszukiwania nie przesuwał listy. */
+.prompt-status {
+  min-height: 1.6em;
+  margin: 0.5rem 0;
+  color: var(--text-muted);
+}
+
+.session {
+  margin-bottom: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.session__summary {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+}
+
+.session__summary:hover .session__title {
+  color: var(--accent);
+}
+
+.session__title {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.session__meta,
+.session__goal {
+  display: block;
+}
+
+.session__meta {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.chat__message {
+  max-width: min(85%, 46rem);
+  padding: 0.6rem 0.9rem;
+  background: var(--bg);
+  border-radius: 12px 12px 12px 3px;
+}
+
+.chat__message--user {
+  align-self: flex-end;
+  background: var(--bubble-user);
+  border-radius: 12px 12px 3px;
+}
+
+.chat__author {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.chat__text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat__code {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.session mark {
+  background: var(--mark-last);
+  color: inherit;
+}
+
+/* Zasady */
+
+#zasady a {
+  color: var(--accent);
+}
+
+#zasady :is(h3, h4) {
+  scroll-margin-top: 1rem;
+}
+
+#zasady h4 {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+#zasady :is(p, li) {
+  max-width: 42rem;
+}
+
+#zasady :is(p, ul, ol) {
+  margin: 0 0 0.75rem;
+}
+
+#zasady :is(ul, ol) {
+  padding-left: 1.5rem;
+}
+
+.rules-toc {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+#zasady .rules-toc h3 {
+  margin-top: 0;
+}
+
+#zasady .rules-toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Opis po lewej, diagram po prawej */
+.rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 1rem 2.5rem;
+  align-items: start;
+  margin-bottom: 2rem;
+}
+
+.diagram {
+  margin: 1.25rem 0 0;
+}
+
+.diagram .board-frame {
+  width: 100%;
+}
+
+/* Wcięcie wyrównuje tekst do planszy, obok której są numery rzędów. */
+#zasady .diagram__info,
+.diagram figcaption {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+}
+
+#zasady .diagram__info {
+  font-weight: 600;
+}
+
+.diagram figcaption {
+  color: var(--text-muted);
+}
+
+.rules-levels {
+  max-width: 26rem;
+  margin-bottom: 1rem;
+}
+
+.rules-levels tbody th {
+  border-top: 1px solid var(--border);
+}
+
+.rules-levels :is(th, td):nth-child(n + 2) {
+  text-align: right;
+}
+
+@media (max-width: 44rem) {
+  .rule {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diagram {
+    width: min(100%, 22rem);
+    margin: 0 auto;
+  }
+
+  .diagram + .diagram {
+    margin-top: 1.5rem;
+  }
 }
 
 @media (max-width: 44rem) {

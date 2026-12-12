@@ -1,0 +1,115 @@
+
+> <ide_selection>The user selected the lines 243 to 243 from
+  f:\projects\studia-zaliczenie-projekt-sys-inf\zaliczenie-projektowanie-sys-in
+  f-chess\docs\plan.md:
+  > Zrób Zadanie 9 z docs/plan.md: zakładka Zasady. Sekcje: cel gry; ustawienie
+  początkowe; ruchy każdej figury, każda z małym diagramem planszy; ruchy
+  specjalne (roszada, bicie w przelocie, promocja); szach, mat, pat i rodzaje
+  remisu; podstawowe porady (centrum, rozwój figur, bezpieczeństwo króla);
+  instrukcja obsługi aplikacji (jak wykonać ruch, poziomy bota, punktacja
+  rankingu). Diagramy rysuj tą samą funkcją renderującą co plansza w grze.
+  Dodaj interaktywne mini-plansze: kliknięcie figury pokazuje jej możliwe
+  ruchy. Spis treści z linkami na górze.
+
+  This may or may not be related to the current task.</ide_selection>
+
+> > Zrób Zadanie 9 z docs/plan.md: zakładka Zasady. Sekcje: cel gry; ustawienie
+  początkowe; ruchy każdej figury, każda z małym diagramem planszy; ruchy
+  specjalne (roszada, bicie w przelocie, promocja); szach, mat, pat i rodzaje
+  remisu; podstawowe porady (centrum, rozwój figur, bezpieczeństwo króla);
+  instrukcja obsługi aplikacji (jak wykonać ruch, poziomy bota, punktacja
+  rankingu). Diagramy rysuj tą samą funkcją renderującą co plansza w grze.
+  Dodaj interaktywne mini-plansze: kliknięcie figury pokazuje jej możliwe
+  ruchy. Spis treści z linkami na górze.
+
+● Zacznę od planu i obecnego kodu.
+
+  Read 1 file, ran 6 shell commands (ctrl+o to expand)
+
+● Silnik i API wystarczą bez zmian. Funkcja rysująca planszę jest jednak
+  zamknięta w game.js, więc wydzielę ją do wspólnego js/board-view.js. Użyją jej
+  i gra, i diagramy.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Polecenie było za długie dla powłoki, więc zapiszę pliki osobno.
+
+● Write(js\board-view.js)
+  ⎿  Wrote 75 lines to js\board-view.js
+       1 // Rysowanie szachownicy, wspólne dla gry (game.js) i diagramów
+         w Zasadach (rules.js).
+       2
+       3 const PIECE_NAMES = {
+       4   w: { k: 'biały król', q: 'biały hetman', r: 'biała wieża', b:
+         'biały goniec', n: 'biały skoczek', p: 'biały pion' },
+       5   b: { k: 'czarny król', q: 'czarny hetman', r: 'czarna wieża',
+         b: 'czarny goniec', n: 'czarny skoczek', p: 'czarny pion' },
+       6 };
+       7
+     … +68 lines (ctrl+o to expand)
+
+● Write(js\rules.js)
+  ⎿  Wrote 118 lines to js\rules.js
+       1 // Zakładka Zasady: interaktywne diagramy (Zadanie 9). Tekst zas
+         ad jest w index.html,
+       2 // a ten plik wstawia planszę do każdego elementu <figure data-d
+         iagram="...">.
+       3
+       4 (function () {
+       5   'use strict';
+       6
+       7   // selected to figura, której ruchy widać od razu po otwarciu
+         zakładki.
+     … +111 lines (ctrl+o to expand)
+
+  Made 3 scratchpad edits +496, ran 1 shell command (ctrl+o to expand)
+
+● Testy silnika i bota przechodzą. Teraz sprawdzę stronę w prawdziwej
+  przeglądarce (headless Chrome z osobnym profilem).
+
+  Made 1 scratchpad edit +105, ran 1 shell command (ctrl+o to expand)
+
+● Zachowanie jest poprawne. Zostaje wygląd.
+
+  Read 6 files (ctrl+o to expand)
+
+● Wygląd jest w porządku w obu motywach. Poprawiam jedną rzecz: na telefonie
+  tabela poziomów ucina punkty. Przeniosę opisy bota do listy, a w tabeli
+  zostawię same punkty.
+
+  Made 1 scratchpad edit +38, read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Zadanie 9 jest gotowe: zakładka Zasady ma wszystkie sekcje z planu, spis
+  treści z linkami i 15 interaktywnych diagramów. Treść jest pisana dla graczy,
+  także początkujących.
+
+  Sprawdziłem ją w Chrome w obu motywach i w szerokości telefonu, bez błędów w
+  konsoli. Testy perft.js i ai.js przechodzą.
+
+  Jak działają diagramy
+  - Kliknięcie figury dowolnego koloru pokazuje jej legalne ruchy i liczbę
+    dostępnych pól. Na większości plansz jedna figura jest zaznaczona od razu.
+  - Plansze tylko pokazują ruchy, nie wykonują ich.
+  - Tab zatrzymuje się na każdej planszy raz, po polach chodzi się strzałkami, a
+    figurę wybiera Enter.
+  - Na każdym diagramie stoją oba króle, bo wymaga ich silnik.
+
+  Zmienione pliki
+  - js/board-view.js (nowy): funkcja rysująca planszę, wydzielona z game.js.
+    Używają jej teraz i gra, i diagramy.
+  - js/rules.js (nowy): pozycje na diagramach i obsługa kliknięć.
+  - js/game.js: korzysta ze wspólnej funkcji, zasady gry bez zmian.
+  - index.html i css/style.css: treść i wygląd zakładki.
+  - js/code-view.js: oba nowe pliki są na liście podglądu kodu.
+  - CLAUDE.md: opis API nowych modułów.
+
+  Do sprawdzenia ręcznie
+  - [ ] Zakładka Zasady na prawdziwym telefonie: klikanie figur i linki ze spisu
+    treści.
+  - [ ] Krótka partia w zakładce Graj z roszadą, promocją i obrotem planszy, bo
+    zmienił się kod rysowania. Sam sprawdziłem tylko pierwszy ruch z odpowiedzią
+    bota i obrót.
+  - [ ] Nowe pliki w podglądzie kodu (zakładka Kod i prompty).
+
+  Commita nie robiłem. Po eksporcie tej sesji do prompty/ trzeba jeszcze
+  zaktualizować js/prompts.js.

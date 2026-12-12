@@ -20,12 +20,16 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/board.css">
 
+  <!-- async, żeby wolny CDN nie wstrzymywał gry. Kolory podświetlenia są w css/style.css. -->
+  <script async id="hljs-script" src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha512-EBLzUL8XLl+va/zAsmXwS7Z2B1F9HUHkZwyS/VKwh3S7T/U0nF4BaU29EP/ZSf6zgiIxYAnKLu6bJ8dqpmX5uw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="js/chess.js"></script>
   <script defer src="js/ai.js"></script>
   <script defer src="js/ranking.js"></script>
+  <script defer src="js/board-view.js"></script>
   <script defer src="js/game.js"></script>
   <script defer src="js/prompts.js"></script>
   <script defer src="js/code-view.js"></script>
+  <script defer src="js/rules.js"></script>
   <script defer src="js/main.js"></script>
 </head>
 <body>
@@ -176,12 +180,325 @@
 
     <section class="panel" id="kod" role="tabpanel" aria-labelledby="tab-kod" tabindex="0" hidden>
       <h2>Kod i prompty</h2>
-      <p class="placeholder">Tu pojawi się kod strony i historia promptów.</p>
+
+      <h3>Kod strony</h3>
+      <div class="code-files" id="code-files" role="group" aria-label="Plik do podglądu"></div>
+      <p class="code-message" id="code-message" role="status" hidden></p>
+      <div class="code-viewer" id="code-viewer" hidden>
+        <div class="code-viewer__bar">
+          <span class="code-viewer__name" id="code-name"></span>
+          <button class="game-button" type="button" id="code-copy" aria-live="polite">Kopiuj</button>
+        </div>
+        <pre class="code-viewer__pre" id="code-pre" tabindex="0" role="region" aria-labelledby="code-name"></pre>
+      </div>
+
+      <h3>Historia promptów</h3>
+      <div class="prompt-toolbar">
+        <label class="prompt-search">Szukaj w rozmowach
+          <input class="game-button" type="search" id="prompt-search" autocomplete="off" spellcheck="false">
+        </label>
+        <button class="game-button" type="button" id="prompt-toggle">Rozwiń wszystko</button>
+      </div>
+      <p class="prompt-status" id="prompt-status" role="status"></p>
+      <div id="prompt-sessions"></div>
     </section>
 
     <section class="panel" id="zasady" role="tabpanel" aria-labelledby="tab-zasady" tabindex="0" hidden>
       <h2>Zasady</h2>
-      <p class="placeholder">Tu pojawią się zasady gry i instrukcja obsługi.</p>
+
+      <nav class="rules-toc" aria-labelledby="rules-toc-title">
+        <h3 id="rules-toc-title">Spis treści</h3>
+        <ol>
+          <li><a href="#zasady-cel">Cel gry</a></li>
+          <li><a href="#zasady-ustawienie">Ustawienie początkowe</a></li>
+          <li><a href="#zasady-figury">Ruchy figur</a>
+            <ul>
+              <li><a href="#zasady-pion">Pion</a></li>
+              <li><a href="#zasady-skoczek">Skoczek</a></li>
+              <li><a href="#zasady-goniec">Goniec</a></li>
+              <li><a href="#zasady-wieza">Wieża</a></li>
+              <li><a href="#zasady-hetman">Hetman</a></li>
+              <li><a href="#zasady-krol">Król</a></li>
+            </ul>
+          </li>
+          <li><a href="#zasady-specjalne">Ruchy specjalne</a>
+            <ul>
+              <li><a href="#zasady-roszada">Roszada</a></li>
+              <li><a href="#zasady-przelot">Bicie w przelocie</a></li>
+              <li><a href="#zasady-promocja">Promocja</a></li>
+            </ul>
+          </li>
+          <li><a href="#zasady-koniec">Szach i koniec partii</a>
+            <ul>
+              <li><a href="#zasady-szach">Szach</a></li>
+              <li><a href="#zasady-mat">Mat</a></li>
+              <li><a href="#zasady-pat">Pat</a></li>
+              <li><a href="#zasady-remis">Remis</a></li>
+            </ul>
+          </li>
+          <li><a href="#zasady-porady">Podstawowe porady</a></li>
+          <li><a href="#zasady-obsluga">Obsługa aplikacji</a></li>
+        </ol>
+      </nav>
+
+      <p>Wszystkie diagramy są interaktywne. Kliknij figurę dowolnego koloru, a zobaczysz pola, na które może wejść: kropka to zwykły ruch, obwódka to bicie. Z klawiatury po polach chodzi się strzałkami, a figurę wybiera Enter.</p>
+
+      <h3 id="zasady-cel">Cel gry</h3>
+      <p>Grają dwie strony, białe i czarne, na planszy 8×8. Wygrywa ten, kto da <a href="#zasady-mat">mata</a>, czyli zaatakuje króla przeciwnika tak, że nie ma on żadnej obrony. Samego króla nigdy się nie zbija.</p>
+      <p>Zaczynają białe, potem strony ruszają się na zmianę. W jednym ruchu przestawiasz jedną figurę (wyjątkiem jest <a href="#zasady-roszada">roszada</a>). Nie można zrezygnować z ruchu ani wejść na pole zajęte przez własną figurę. Wejście na pole z figurą przeciwnika to bicie: zbita figura znika z planszy.</p>
+
+      <div class="rule">
+        <div>
+          <h3 id="zasady-ustawienie">Ustawienie początkowe</h3>
+          <p>Kolumny mają litery od a do h, a rzędy numery od 1 do 8, więc każde pole ma nazwę, np. e4. Białe stoją w rzędach 1 i 2, czarne w rzędach 7 i 8.</p>
+          <ul>
+            <li>W narożnikach stoją wieże, obok nich skoczki, a dalej gońce.</li>
+            <li>Hetman stoi na polu swojego koloru: biały na jasnym d1, czarny na ciemnym d8.</li>
+            <li>Król zajmuje ostatnie wolne pole, e1 albo e8.</li>
+            <li>Cały rząd przed figurami zajmują piony.</li>
+          </ul>
+          <p>Na początku mogą ruszyć się tylko piony i skoczki. Sprawdź to na diagramie.</p>
+        </div>
+        <figure class="diagram" data-diagram="start" data-title="ustawienie początkowe">
+          <figcaption>Pozycja startowa.</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="zasady-figury">Ruchy figur</h3>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-pion">Pion</h4>
+          <p>Idzie tylko do przodu, o jedno pole. Ze swojego pola startowego może od razu przejść dwa pola, jeśli oba są wolne.</p>
+          <p>Bije inaczej, niż chodzi: o jedno pole na ukos do przodu. Figura stojąca tuż przed pionem go blokuje. Pion ma też dwa ruchy specjalne: <a href="#zasady-przelot">bicie w przelocie</a> i <a href="#zasady-promocja">promocję</a>.</p>
+        </div>
+        <figure class="diagram" data-diagram="pawn" data-title="ruchy piona">
+          <figcaption>Pion z c4 może iść na c5 albo bić na b5 i d5. Kliknij piona na e2: stoi na polu startowym, więc ma ruch o dwa pola.</figcaption>
+        </figure>
+      </div>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-skoczek">Skoczek</h4>
+          <p>Porusza się w kształcie litery L: dwa pola w pionie lub poziomie i jedno w bok. Jako jedyna figura przeskakuje inne, swoje i cudze.</p>
+          <p>Po każdym ruchu zmienia kolor pola. Najsilniejszy jest blisko środka, bo przy krawędzi ma znacznie mniej ruchów.</p>
+        </div>
+        <figure class="diagram" data-diagram="knight" data-title="ruchy skoczka">
+          <figcaption>Piony obok skoczka nie ograniczają jego ruchów. Na c6 może zbić.</figcaption>
+        </figure>
+      </div>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-goniec">Goniec</h4>
+          <p>Chodzi na ukos o dowolną liczbę wolnych pól. Nie przeskakuje figur, więc zatrzymuje się przed własną albo bije pierwszą cudzą na swojej drodze.</p>
+          <p>Całą partię spędza na polach jednego koloru. Każda strona zaczyna z jednym gońcem jasnopolowym i jednym ciemnopolowym.</p>
+        </div>
+        <figure class="diagram" data-diagram="bishop" data-title="ruchy gońca">
+          <figcaption>Goniec może zbić piona na f6, ale nie przejdzie za niego.</figcaption>
+        </figure>
+      </div>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-wieza">Wieża</h4>
+          <p>Chodzi w pionie i poziomie o dowolną liczbę wolnych pól. Tak samo jak goniec nie przeskakuje figur.</p>
+          <p>Najlepiej działa na kolumnach, na których nie ma pionów. Bierze też udział w <a href="#zasady-roszada">roszadzie</a>.</p>
+        </div>
+        <figure class="diagram" data-diagram="rook" data-title="ruchy wieży">
+          <figcaption>Wieża może zbić piona na d7. Własny pion na g4 zatrzymuje ją na f4.</figcaption>
+        </figure>
+      </div>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-hetman">Hetman</h4>
+          <p>Łączy ruchy wieży i gońca: chodzi w pionie, poziomie i na ukos o dowolną liczbę wolnych pól. Nie przeskakuje figur.</p>
+          <p>To najsilniejsza figura, więc jej strata za darmo zwykle przegrywa partię.</p>
+        </div>
+        <figure class="diagram" data-diagram="queen" data-title="ruchy hetmana">
+          <figcaption>Ta sama pozycja co przy wieży, ale hetman ma też wszystkie przekątne.</figcaption>
+        </figure>
+      </div>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-krol">Król</h4>
+          <p>Chodzi o jedno pole w dowolnym kierunku. Nie może wejść na pole atakowane przez przeciwnika, dlatego dwa króle nigdy nie stoją obok siebie.</p>
+          <p>Raz w partii król może wykonać <a href="#zasady-roszada">roszadę</a>.</p>
+        </div>
+        <figure class="diagram" data-diagram="king" data-title="ruchy króla">
+          <figcaption>Czarna wieża atakuje całą kolumnę e, więc białemu królowi zostaje pięć pól.</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="zasady-specjalne">Ruchy specjalne</h3>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-roszada">Roszada</h4>
+          <p>Jedyny ruch dwiema figurami naraz. Król przesuwa się o dwa pola w stronę wieży, a wieża staje tuż obok niego, po jego drugiej stronie.</p>
+          <ul>
+            <li>Krótka (O-O): król na g1, wieża z h1 na f1.</li>
+            <li>Długa (O-O-O): król na c1, wieża z a1 na d1.</li>
+          </ul>
+          <p>Czarne robią to samo w rzędzie 8. Roszada jest możliwa, gdy:</p>
+          <ul>
+            <li>król i ta wieża nie ruszały się wcześniej w partii,</li>
+            <li>między nimi nie ma żadnych figur,</li>
+            <li>król nie jest w szachu, nie przechodzi przez atakowane pole i na takim nie staje.</li>
+          </ul>
+          <p>W aplikacji kliknij króla, a potem pole dwa miejsca dalej. Wieża przestawi się sama.</p>
+        </div>
+        <div>
+          <figure class="diagram" data-diagram="castling" data-title="roszada krótka i długa">
+            <figcaption>Król może zrobić roszadę w obie strony: na g1 albo na c1.</figcaption>
+          </figure>
+          <figure class="diagram" data-diagram="castlingBlocked" data-title="niedozwolona krótka roszada">
+            <figcaption>Goniec z a6 atakuje f1, więc krótka roszada jest zabroniona. Długa jest dozwolona.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-przelot">Bicie w przelocie</h4>
+          <p>Gdy pion przeciwnika ruszy się o dwa pola i stanie tuż obok Twojego piona, możesz go zbić tak, jakby przeszedł tylko jedno pole. Twój pion wchodzi na ukos na pole, które tamten minął.</p>
+          <p>To prawo działa tylko w następnym ruchu. Później przepada.</p>
+        </div>
+        <figure class="diagram" data-diagram="enPassant" data-title="bicie w przelocie">
+          <figcaption>Czarny pion właśnie przeszedł z d7 na d5. Biały z e5 może go zbić, wchodząc na d6.</figcaption>
+        </figure>
+      </div>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-promocja">Promocja</h4>
+          <p>Pion, który dojdzie do ostatniego rzędu, od razu zamienia się w hetmana, wieżę, gońca albo skoczka tego samego koloru. Zbite figury nie mają znaczenia, można więc mieć np. dwa hetmany.</p>
+          <p>Prawie zawsze najlepszy jest hetman. W aplikacji po takim ruchu otworzy się okienko z wyborem figury.</p>
+        </div>
+        <figure class="diagram" data-diagram="promotion" data-title="promocja piona">
+          <figcaption>Pion może wejść na b8 albo zbić wieżę na a8. W obu przypadkach się promuje.</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="zasady-koniec">Szach i koniec partii</h3>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-szach">Szach</h4>
+          <p>Król jest w szachu, gdy atakuje go figura przeciwnika. Trzeba się wtedy od razu obronić. Są trzy sposoby:</p>
+          <ul>
+            <li>odejść królem na nieatakowane pole,</li>
+            <li>zbić atakującą figurę,</li>
+            <li>zasłonić króla inną figurą (nie działa przy szachu od skoczka ani piona).</li>
+          </ul>
+          <p>Nie wolno też wykonać ruchu, po którym własny król byłby w szachu.</p>
+        </div>
+        <figure class="diagram" data-diagram="check" data-title="szach">
+          <figcaption>Czarne są w szachu. Kliknij po kolei króla, wieżę i gońca, żeby zobaczyć ucieczkę, bicie i zasłonę.</figcaption>
+        </figure>
+      </div>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-mat">Mat</h4>
+          <p>Król jest w szachu i nie ma żadnej obrony. Partia się kończy, a strona dająca mata wygrywa.</p>
+        </div>
+        <figure class="diagram" data-diagram="checkmate" data-title="mat">
+          <figcaption>Wieża atakuje cały ósmy rząd, a drogę ucieczki zamykają królowi jego własne piony.</figcaption>
+        </figure>
+      </div>
+
+      <div class="rule">
+        <div>
+          <h4 id="zasady-pat">Pat</h4>
+          <p>Strona na ruchu nie ma żadnego legalnego ruchu, ale jej król <strong>nie</strong> jest w szachu. To remis, nawet przy ogromnej przewadze przeciwnika. Uważaj na to, gdy wygrywasz.</p>
+        </div>
+        <figure class="diagram" data-diagram="stalemate" data-title="pat">
+          <figcaption>Ruch czarnych. Król nie jest atakowany, ale nie ma dokąd pójść.</figcaption>
+        </figure>
+      </div>
+
+      <h4 id="zasady-remis">Remis</h4>
+      <p>Poza patem aplikacja sama kończy partię remisem w trzech przypadkach:</p>
+      <ul>
+        <li><strong>Za mało figur do mata:</strong> na planszy są same króle, król z gońcem lub skoczkiem przeciw królowi albo króle i same gońce chodzące po polach jednego koloru.</li>
+        <li><strong>Trzykrotne powtórzenie:</strong> ta sama pozycja wystąpiła trzeci raz, z tą samą stroną na ruchu i tymi samymi możliwościami roszady i bicia w przelocie.</li>
+        <li><strong>50 ruchów:</strong> przez 50 kolejnych ruchów każdej ze stron nikt nie zbił figury ani nie ruszył pionem.</li>
+      </ul>
+      <p>W partiach między ludźmi gracze mogą się też umówić na remis. Z botem nie ma takiej opcji.</p>
+
+      <h3 id="zasady-porady">Podstawowe porady</h3>
+      <div class="rule">
+        <div>
+          <h4>Walcz o centrum</h4>
+          <p>Pola d4, e4, d5 i e5 są najważniejsze, bo figury ze środka sięgają w każdą stronę. Dobry pierwszy ruch to pion na e4 albo d4.</p>
+          <h4>Rozwijaj figury</h4>
+          <p>Na początku wyprowadź skoczki i gońce, najlepiej w stronę środka. Nie ruszaj kilka razy tą samą figurą bez powodu i nie wychodź za wcześnie hetmanem, bo przeciwnik zyska czas, atakując go.</p>
+          <h4>Zabezpiecz króla</h4>
+          <p>Zrób roszadę wcześnie, zwykle w pierwszych dziesięciu ruchach. Potem nie ruszaj bez potrzeby pionów stojących przed królem.</p>
+          <h4>Licz wartość figur</h4>
+          <p>W przybliżeniu pion jest wart 1, skoczek i goniec po 3, wieża 5, a hetman 9. Przed każdym ruchem sprawdź, czy przeciwnik nie zbije Ci czegoś za darmo.</p>
+        </div>
+        <figure class="diagram" data-diagram="opening" data-title="dobre otwarcie">
+          <figcaption>Dobry początek białych: pion w centrum, skoczek i goniec rozwinięte, król gotowy do krótkiej roszady.</figcaption>
+        </figure>
+      </div>
+
+      <h3 id="zasady-obsluga">Obsługa aplikacji</h3>
+
+      <h4>Początek partii</h4>
+      <p>W zakładce <a href="#graj">Graj</a> wpisz nick, wybierz poziom bota, kolor i czas, a potem kliknij „Nowa gra”. Poziom, kolor i czas zmieniają się dopiero od nowej partii.</p>
+
+      <h4>Jak wykonać ruch</h4>
+      <ol>
+        <li>Kliknij swoją figurę. Plansza zaznaczy pola, na które może wejść: kropka to zwykły ruch, obwódka to bicie.</li>
+        <li>Kliknij jedno z zaznaczonych pól. Żeby zmienić figurę, po prostu kliknij inną.</li>
+        <li>Poczekaj na odpowiedź bota. Ostatni ruch jest podświetlony, a król w szachu ma czerwone tło.</li>
+      </ol>
+      <p>Ruchu nie da się cofnąć. Przycisk „Obróć planszę” zmienia tylko widok, a „Poddaj się” kończy partię przegraną. Przy grze na czas przegrywa ten, komu skończy się zegar.</p>
+
+      <h4 id="zasady-poziomy">Poziomy bota i punkty w rankingu</h4>
+      <ul>
+        <li><strong>Łatwy:</strong> gra losowo, nieco chętniej wybiera bicia.</li>
+        <li><strong>Średni:</strong> sprawdza swój ruch i Twoją odpowiedź, liczy wartość figur.</li>
+        <li><strong>Trudny:</strong> liczy kilka ruchów naprzód i ocenia też ustawienie figur. Myśli do kilku sekund.</li>
+      </ul>
+      <p>Punkty za partię:</p>
+      <div class="table-scroll rules-levels">
+        <table class="ranking-table" aria-labelledby="zasady-poziomy">
+          <thead>
+            <tr>
+              <th scope="col">Poziom</th>
+              <th scope="col">Wygrana</th>
+              <th scope="col">Remis</th>
+              <th scope="col">Porażka</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Łatwy</th>
+              <td>1</td>
+              <td>0,5</td>
+              <td>0</td>
+            </tr>
+            <tr>
+              <th scope="row">Średni</th>
+              <td>3</td>
+              <td>1,5</td>
+              <td>0</td>
+            </tr>
+            <tr>
+              <th scope="row">Trudny</th>
+              <td>5</td>
+              <td>2,5</td>
+              <td>0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Wynik zapisuje się sam po zakończeniu partii i od razu trafia do zakładki <a href="#ranking">Ranking</a>. Partia przerwana przez „Nowa gra” albo odświeżenie strony się nie liczy. Ranking jest zapisany tylko w tej przeglądarce.</p>
     </section>
   </main>
 
