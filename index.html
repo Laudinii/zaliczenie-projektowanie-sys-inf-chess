@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Szachy</title>
+  <meta name="description" content="Gra w szachy przeciwko botowi na trzech poziomach trudności.">
+  <!-- Motyw ustawiany przed wczytaniem CSS, żeby strona nie mignęła złym kolorem. -->
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('szachy.theme'); } catch (e) { /* brak dostępu do localStorage */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%232f6b4f'/><text x='50' y='78' font-size='76' text-anchor='middle' fill='white'>&#9822;&#65038;</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/board.css">
+
+  <script defer src="js/chess.js"></script>
+  <script defer src="js/ai.js"></script>
+  <script defer src="js/ranking.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/prompts.js"></script>
+  <script defer src="js/code-view.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <h1 class="site-title"><span class="site-title__icon" aria-hidden="true">&#9822;&#65038;</span> Szachy</h1>
+
+      <div class="tabs" role="tablist" aria-label="Sekcje strony">
+        <button class="tab" type="button" role="tab" id="tab-graj" aria-controls="graj" aria-selected="true">Graj</button>
+        <button class="tab" type="button" role="tab" id="tab-ranking" aria-controls="ranking" aria-selected="false" tabindex="-1">Ranking</button>
+        <button class="tab" type="button" role="tab" id="tab-kod" aria-controls="kod" aria-selected="false" tabindex="-1">Kod i prompty</button>
+        <button class="tab" type="button" role="tab" id="tab-zasady" aria-controls="zasady" aria-selected="false" tabindex="-1">Zasady</button>
+      </div>
+
+      <button class="theme-toggle" type="button" id="theme-toggle">Tryb nocny</button>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <section class="panel" id="graj" role="tabpanel" aria-labelledby="tab-graj" tabindex="0">
+      <h2>Graj</h2>
+      <p class="placeholder">Tu pojawi się plansza i ustawienia partii.</p>
+    </section>
+
+    <section class="panel" id="ranking" role="tabpanel" aria-labelledby="tab-ranking" tabindex="0" hidden>
+      <h2>Ranking</h2>
+      <p class="placeholder">Tu pojawią się wyniki rozegranych partii.</p>
+    </section>
+
+    <section class="panel" id="kod" role="tabpanel" aria-labelledby="tab-kod" tabindex="0" hidden>
+      <h2>Kod i prompty</h2>
+      <p class="placeholder">Tu pojawi się kod strony i historia promptów.</p>
+    </section>
+
+    <section class="panel" id="zasady" role="tabpanel" aria-labelledby="tab-zasady" tabindex="0" hidden>
+      <h2>Zasady</h2>
+      <p class="placeholder">Tu pojawią się zasady gry i instrukcja obsługi.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,178 @@
+/* Zmienne, motywy, layout i zakładki. */
+
+:root {
+  color-scheme: light;
+
+  --bg: #eef1ed;
+  --surface: #ffffff;
+  --border: #cbd3cc;
+  --text: #1c2520;
+  --text-muted: #53615a;
+  --accent: #2f6b4f;
+  --on-accent: #ffffff;
+
+  --square-light: #e6eadd;
+  --square-dark: #7b9a83;
+
+  --font-body: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-title: Georgia, "Times New Roman", serif;
+  --content-width: 70rem;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #141917;
+  --surface: #1e2522;
+  --border: #38433d;
+  --text: #e3e9e5;
+  --text-muted: #9fada5;
+  --accent: #82c6a3;
+  --on-accent: #10201a;
+
+  --square-light: #b7c4b7;
+  --square-dark: #56745f;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  line-height: 1.2;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Nagłówek */
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.site-title {
+  margin: 0;
+  padding: 0.75rem 0;
+  font-size: 1.5rem;
+}
+
+.site-title__icon {
+  color: var(--accent);
+}
+
+.theme-toggle {
+  margin-left: auto;
+  padding: 0.35rem 0.75rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+
+/* Zakładki */
+
+.tabs {
+  display: flex;
+  align-self: stretch;
+}
+
+.tab {
+  padding: 0.75rem 1rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Treść */
+
+.site-main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.panel {
+  /* Hash w URL nie może przewinąć strony poza nagłówek. */
+  scroll-margin-top: 100vh;
+}
+
+.panel h2 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+}
+
+.placeholder {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Na wąskim ekranie zakładki schodzą do osobnego wiersza. */
+@media (max-width: 44rem) {
+  .tabs {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tab {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.95rem;
+  }
+}
