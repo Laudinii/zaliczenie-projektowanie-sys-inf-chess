@@ -5,11 +5,14 @@ const PIECE_NAMES = {
   b: { k: 'czarny król', q: 'czarny hetman', r: 'czarna wieża', b: 'czarny goniec', n: 'czarny skoczek', p: 'czarny pion' },
 };
 
-// Obie strony używają pełnych symboli, a kolor nadaje CSS. ︎ wymusza wersję
+// Obie strony używają pełnych symboli, a kolor nadaje CSS. \uFE0E wymusza wersję
 // tekstową (nie emoji) tam, gdzie przeglądarka nie zna font-variant-emoji.
 const PIECE_GLYPHS = {
-  k: '♚︎', q: '♛︎', r: '♜︎', b: '♝︎', n: '♞︎', p: '♟︎',
+  k: '♚\uFE0E', q: '♛\uFE0E', r: '♜\uFE0E', b: '♝\uFE0E', n: '♞\uFE0E', p: '♟\uFE0E',
 };
+
+const ARROW_STEPS = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+const DEFAULT_TAB_STOP = 52; // pole e2 (na obróconej planszy d7)
 
 function createPiece({ type, color }) {
   const piece = document.createElement('span');
@@ -38,6 +41,22 @@ function createBoardView({ boardElement, ranksElement, filesElement, onSquareCli
   ranksElement.append(...rankLabels);
   filesElement.append(...fileLabels);
 
+  // Tab zatrzymuje się na planszy tylko raz, a po polach chodzi się strzałkami.
+  function setTabStop(activeButton) {
+    for (const button of squareButtons) button.tabIndex = button === activeButton ? 0 : -1;
+  }
+  setTabStop(squareButtons[DEFAULT_TAB_STOP]);
+  boardElement.addEventListener('focusin', (event) => setTabStop(event.target));
+  boardElement.addEventListener('keydown', (event) => {
+    const step = ARROW_STEPS[event.key];
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault(); // strzałki nie przewijają wtedy strony
+    const position = squareButtons.indexOf(event.target);
+    const row = (position >> 3) + step[0];
+    const col = (position & 7) + step[1];
+    if (row >= 0 && row < 8 && col >= 0 && col < 8) squareButtons[row * 8 + col].focus();
+  });
+
   return function render(game, { flipped = false, selected = null, targets = [], lastMove = null } = {}) {
     const board = game.board();
     const checkedColor = game.inCheck() ? game.turn() : null;
@@ -53,7 +72,10 @@ function createBoardView({ boardElement, ranksElement, filesElement, onSquareCli
 
       const classes = ['square', (row + col) % 2 ? 'square--dark' : 'square--light'];
       if (lastMove && (square === lastMove.from || square === lastMove.to)) classes.push('square--last');
-      if (square === selected) classes.push('square--selected');
+      if (square === selected) {
+        classes.push('square--selected');
+        setTabStop(button);
+      }
       if (piece && piece.type === 'k' && piece.color === checkedColor) classes.push('square--check');
       if (target) classes.push(isCapture ? 'square--capture' : 'square--move');
 

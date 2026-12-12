@@ -28,7 +28,6 @@
     opening: { fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', selected: 'e1' },
   };
   const HINT = 'Kliknij figurę, aby zobaczyć jej ruchy.';
-  const ARROW_STEPS = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
 
   function createElement(tag, className) {
     const element = document.createElement(tag);
@@ -94,24 +93,6 @@
     }
 
     select(initialSquare);
-
-    // Na stronie jest kilkanaście plansz, więc Tab zatrzymuje się na każdej tylko raz,
-    // a po polach chodzi się strzałkami.
-    const buttons = Array.from(boardElement.children);
-    function setTabStop(activeButton) {
-      for (const button of buttons) button.tabIndex = button === activeButton ? 0 : -1;
-    }
-    setTabStop(buttons.find((button) => button.dataset.square === selected) || buttons[0]);
-    boardElement.addEventListener('focusin', (event) => setTabStop(event.target));
-    boardElement.addEventListener('keydown', (event) => {
-      const step = ARROW_STEPS[event.key];
-      if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
-      event.preventDefault(); // strzałki nie przewijają wtedy strony
-      const position = buttons.indexOf(event.target);
-      const row = (position >> 3) + step[0];
-      const col = (position & 7) + step[1];
-      if (row >= 0 && row < 8 && col >= 0 && col < 8) buttons[row * 8 + col].focus();
-    });
   }
 
   document.querySelectorAll('[data-diagram]').forEach(setupDiagram);

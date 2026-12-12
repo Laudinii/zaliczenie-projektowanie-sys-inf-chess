@@ -37,6 +37,7 @@ bestMove(game, level);     // level: 'easy' | 'medium' | 'hard'; ruch albo null 
 const render = createBoardView({boardElement, ranksElement, filesElement, onSquareClick});
 render(game, {flipped, selected, targets, lastMove});  // targets z legalMoves()
 createPiece({type, color}); PIECE_NAMES[color][type];
+// Klawiatura jest tutaj, wspólna dla wszystkich plansz: Tab raz na planszę, strzałki po polach.
 
 // rules.js wstawia planszę do każdego <figure data-diagram="klucz" data-title="...">.
 // Pozycje (FEN) są w DIAGRAMS; na każdej muszą stać oba króle.

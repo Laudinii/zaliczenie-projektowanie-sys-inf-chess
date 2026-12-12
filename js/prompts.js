@@ -369,4 +369,145 @@ Commita nie robiłem.`,
       },
     ],
   },
+  {
+    id: '08-kod',
+    title: 'Kod i historia promptów',
+    date: '2026-12-12',
+    model: 'Claude Opus 5.5',
+    tool: 'Claude Code (VS Code)',
+    goal: 'Zrobić podgląd kodu strony i historię promptów z wyszukiwarką.',
+    chats: [
+      {
+        role: 'user',
+        content: `Zrób Zadanie 8 z docs/plan.md. Część 1, podgląd kodu: przełącznik plików (index.html, pliki CSS i JS), plik pobierany przez fetch() i pokazany w <pre><code> z podświetleniem highlight.js z CDN (motyw kolorów zgodny z dzień/noc), przycisk „Kopiuj”, czytelny komunikat, gdy strona jest otwarta przez file://. Część 2, prompty: przeczytaj wszystkie pliki w prompty/ i zbuduj z nich js/prompts.js w formacie const SESSIONS = [{ id, title, date, model, tool, goal, chats: [{ role: 'user'|'assistant', content }] }]. Pomiń wywołania narzędzi i ich wyniki, zostaw wiadomości użytkownika i odpowiedzi. W zakładce każda sesja to osobny <details><summary> z tytułem, datą, modelem i celem, a w środku dymki czatu (użytkownik po prawej, AI po lewej). Bloki kodu w odpowiedziach pokaż jako sformatowany kod. Całą treść wstawiaj przez textContent. Dodaj wyszukiwarkę po treści i przycisk „Rozwiń/zwiń wszystko”.`,
+      },
+      {
+        role: 'assistant',
+        content: `Eksporty nie podają modelu ani daty. Odczytam tylko te metadane (bez treści) z lokalnych transkryptów tego projektu, żeby ich nie zgadywać.`,
+      },
+      {
+        role: 'assistant',
+        content: `Mam wszystko. Najpierw generuję prompts.js skryptem wprost z eksportów, żeby niczego nie przepisywać ręcznie.`,
+      },
+      {
+        role: 'assistant',
+        content: `Treść zgadza się ze źródłem. Zostały dwie usterki: dopiski „· summary” i jedno złe złamanie wiersza w sesji 03. Poprawiam je i piszę interfejs.`,
+      },
+      {
+        role: 'assistant',
+        content: `Teraz test w prawdziwym Chrome: przez serwer, przez file://, bez CDN oraz ze spreparowaną sesją zawierającą HTML.`,
+      },
+      {
+        role: 'assistant',
+        content: `Jedna porażka: „kopiuj”. Sprawdzam, czy zawodzi strona, czy test, i oglądam zrzuty.`,
+      },
+      {
+        role: 'assistant',
+        content: `Wygląd jest w porządku. Kopiowanie zawiodło, bo okno headless nie ma fokusu, a to ograniczenie testu. Powtarzam próbę z podstawionym schowkiem, żeby nie ruszać Twojego.`,
+      },
+      {
+        role: 'assistant',
+        content: `W trakcie pracy pojawił się nowy plik prompty/01-plan. Zadanie obejmuje wszystkie pliki z tego folderu, więc go czytam.`,
+      },
+      {
+        role: 'assistant',
+        content: `To rozmowa z claude.ai, od której zaczął się projekt. Dodaję ją jako pierwszą sesję.`,
+      },
+      {
+        role: 'assistant',
+        content: `Zadanie 8 jest gotowe: zakładka „Kod i prompty” ma podgląd 11 plików strony i historię 7 sesji z prompty/. Sprawdziłem ją automatycznie w Chrome przez lokalny serwer i przez file://. Testy perft.js i ai.js też przechodzą. Commita nie robiłem.
+
+Co sprawdziłem w Chrome
+- Pliki: każdy wyświetla się w całości i z podświetleniem. Bez dostępu do CDN kod jest zwykłym tekstem, a gra działa.
+- Prompty: HTML w wiadomościach pokazuje się jako tekst. Wyszukiwarka otwiera pasujące sesje i zaznacza trafienia.
+- Wygląd: oba motywy są czytelne, a przy 360 px strona nie przewija się w bok.
+- „Kopiuj”: sprawdziłem tylko z podstawionym schowkiem, bo prawdziwy nie działa w Chrome bez okna.
+
+Zmienione pliki
+- js/code-view.js: cała obsługa zakładki.
+- js/prompts.js: dane sesji.
+- index.html i css/style.css: układ, dymki i kolory kodu. Kolory są w zmiennych CSS, więc nie ma osobnego motywu z CDN.
+- CLAUDE.md: format SESSIONS i zasady jego aktualizacji.
+
+Dane sesji
+- Model i data: eksporty ich nie zawierają. Dla sesji 02–07 wziąłem je z lokalnych transkryptów Claude Code. Dla sesji 01 model jest z planu, a datę 12 grudnia przyjąłem sam, więc ją sprawdź.
+- Tytuły i cele: napisałem je sam na podstawie planu i rozmów.
+- Czyszczenie: pominąłem też znaczniki <ide_…>, które dodaje VS Code, i skleiłem wiersze połamane przez eksport.
+- Sesja 01: prompty/01-plan pojawił się w trakcie pracy i też jest w zakładce. Nie ma rozszerzenia .txt, które przewiduje plan.
+
+Do sprawdzenia ręcznie
+1. Kliknij „Kopiuj” i wklej kod do edytora.
+2. Otwórz zakładkę na GitHub Pages po wypchnięciu zmian.
+3. Otwórz index.html dwuklikiem i przeczytaj komunikat w miejscu kodu.
+4. Przez Live Server na końcu index.html możesz zobaczyć dodatkowy skrypt. Wstawia go Live Server, w pliku go nie ma.
+
+Po wyeksportowaniu tej sesji do prompty/08-kod.txt poproś o aktualizację js/prompts.js.`,
+      },
+    ],
+  },
+  {
+    id: '09-zasady',
+    title: 'Zasady i tutorial',
+    date: '2026-12-12',
+    model: 'Claude Opus 5.5',
+    tool: 'Claude Code (VS Code)',
+    goal: 'Opisać zasady gry i obsługę aplikacji, z interaktywnymi diagramami.',
+    chats: [
+      {
+        role: 'user',
+        content: `Zrób Zadanie 9 z docs/plan.md: zakładka Zasady. Sekcje: cel gry; ustawienie początkowe; ruchy każdej figury, każda z małym diagramem planszy; ruchy specjalne (roszada, bicie w przelocie, promocja); szach, mat, pat i rodzaje remisu; podstawowe porady (centrum, rozwój figur, bezpieczeństwo króla); instrukcja obsługi aplikacji (jak wykonać ruch, poziomy bota, punktacja rankingu). Diagramy rysuj tą samą funkcją renderującą co plansza w grze. Dodaj interaktywne mini-plansze: kliknięcie figury pokazuje jej możliwe ruchy. Spis treści z linkami na górze.`,
+      },
+      {
+        role: 'assistant',
+        content: `Zacznę od planu i obecnego kodu.`,
+      },
+      {
+        role: 'assistant',
+        content: `Silnik i API wystarczą bez zmian. Funkcja rysująca planszę jest jednak zamknięta w game.js, więc wydzielę ją do wspólnego js/board-view.js. Użyją jej i gra, i diagramy.`,
+      },
+      {
+        role: 'assistant',
+        content: `Polecenie było za długie dla powłoki, więc zapiszę pliki osobno.`,
+      },
+      {
+        role: 'assistant',
+        content: `Testy silnika i bota przechodzą. Teraz sprawdzę stronę w prawdziwej przeglądarce (headless Chrome z osobnym profilem).`,
+      },
+      {
+        role: 'assistant',
+        content: `Zachowanie jest poprawne. Zostaje wygląd.`,
+      },
+      {
+        role: 'assistant',
+        content: `Wygląd jest w porządku w obu motywach. Poprawiam jedną rzecz: na telefonie tabela poziomów ucina punkty. Przeniosę opisy bota do listy, a w tabeli zostawię same punkty.`,
+      },
+      {
+        role: 'assistant',
+        content: `Zadanie 9 jest gotowe: zakładka Zasady ma wszystkie sekcje z planu, spis treści z linkami i 15 interaktywnych diagramów. Treść jest pisana dla graczy, także początkujących.
+
+Sprawdziłem ją w Chrome w obu motywach i w szerokości telefonu, bez błędów w konsoli. Testy perft.js i ai.js przechodzą.
+
+Jak działają diagramy
+- Kliknięcie figury dowolnego koloru pokazuje jej legalne ruchy i liczbę dostępnych pól. Na większości plansz jedna figura jest zaznaczona od razu.
+- Plansze tylko pokazują ruchy, nie wykonują ich.
+- Tab zatrzymuje się na każdej planszy raz, po polach chodzi się strzałkami, a figurę wybiera Enter.
+- Na każdym diagramie stoją oba króle, bo wymaga ich silnik.
+
+Zmienione pliki
+- js/board-view.js (nowy): funkcja rysująca planszę, wydzielona z game.js. Używają jej teraz i gra, i diagramy.
+- js/rules.js (nowy): pozycje na diagramach i obsługa kliknięć.
+- js/game.js: korzysta ze wspólnej funkcji, zasady gry bez zmian.
+- index.html i css/style.css: treść i wygląd zakładki.
+- js/code-view.js: oba nowe pliki są na liście podglądu kodu.
+- CLAUDE.md: opis API nowych modułów.
+
+Do sprawdzenia ręcznie
+- [ ] Zakładka Zasady na prawdziwym telefonie: klikanie figur i linki ze spisu treści.
+- [ ] Krótka partia w zakładce Graj z roszadą, promocją i obrotem planszy, bo zmienił się kod rysowania. Sam sprawdziłem tylko pierwszy ruch z odpowiedzią bota i obrót.
+- [ ] Nowe pliki w podglądzie kodu (zakładka Kod i prompty).
+
+Commita nie robiłem. Po eksporcie tej sesji do prompty/ trzeba jeszcze zaktualizować js/prompts.js.`,
+      },
+    ],
+  },
 ];

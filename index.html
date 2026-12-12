@@ -68,6 +68,7 @@
 
         <div class="game-panel">
           <p class="game-status" id="game-status" role="status"></p>
+          <p class="visually-hidden" id="bot-move" role="status"></p>
           <div class="game-settings" role="group" aria-label="Ustawienia partii">
             <label class="game-field">Nick
               <input class="game-button" type="text" id="player-nick" maxlength="20" placeholder="Gracz" autocomplete="off" spellcheck="false">
@@ -141,7 +142,7 @@
 
       <div id="ranking-tables">
         <h3 id="ranking-players-title">Gracze</h3>
-        <div class="table-scroll">
+        <div class="table-scroll" role="region" aria-labelledby="ranking-players-title" tabindex="0">
           <table class="ranking-table ranking-table--players" aria-labelledby="ranking-players-title">
             <thead>
               <tr>
@@ -157,7 +158,7 @@
         </div>
 
         <h3 id="ranking-games-title">Partie</h3>
-        <div class="table-scroll">
+        <div class="table-scroll" role="region" aria-labelledby="ranking-games-title" tabindex="0">
           <table class="ranking-table ranking-table--games" id="ranking-games" aria-labelledby="ranking-games-title">
             <thead>
               <tr>
@@ -457,6 +458,7 @@
         <li>Kliknij jedno z zaznaczonych pól. Żeby zmienić figurę, po prostu kliknij inną.</li>
         <li>Poczekaj na odpowiedź bota. Ostatni ruch jest podświetlony, a król w szachu ma czerwone tło.</li>
       </ol>
+      <p>Możesz też grać z klawiatury: przejdź na planszę klawiszem Tab, po polach chodź strzałkami, a figurę i pole docelowe wybieraj Enterem.</p>
       <p>Ruchu nie da się cofnąć. Przycisk „Obróć planszę” zmienia tylko widok, a „Poddaj się” kończy partię przegraną. Przy grze na czas przegrywa ten, komu skończy się zegar.</p>
 
       <h4 id="zasady-poziomy">Poziomy bota i punkty w rankingu</h4>
@@ -466,7 +468,7 @@
         <li><strong>Trudny:</strong> liczy kilka ruchów naprzód i ocenia też ustawienie figur. Myśli do kilku sekund.</li>
       </ul>
       <p>Punkty za partię:</p>
-      <div class="table-scroll rules-levels">
+      <div class="table-scroll rules-levels" role="region" aria-labelledby="zasady-poziomy" tabindex="0">
         <table class="ranking-table" aria-labelledby="zasady-poziomy">
           <thead>
             <tr>

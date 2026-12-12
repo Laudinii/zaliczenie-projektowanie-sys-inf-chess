@@ -15,6 +15,7 @@
 
   const boardElement = document.getElementById('board');
   const statusElement = document.getElementById('game-status');
+  const botMoveElement = document.getElementById('bot-move');
   const historyElement = document.getElementById('move-history');
   const capturedElements = {
     w: document.getElementById('captured-white'),
@@ -90,6 +91,17 @@
     if (game._isInsufficientMaterial()) return 'Za mało figur, żeby dać mata.';
     if (game._isThreefold()) return 'Ta sama pozycja powtórzyła się trzy razy.';
     return '50 ruchów bez bicia i ruchu pionem.';
+  }
+
+  // Opis ruchu bota dla czytnika ekranu. Na planszy widać go jako podświetlenie.
+  function botMoveText({ from, to, flags, promotion }, piece) {
+    if (flags === 'k') return 'Bot: krótka roszada';
+    if (flags === 'q') return 'Bot: długa roszada';
+    let text = `Bot: ${PIECE_NAMES[piece.color][piece.type]} z ${from} na ${to}`;
+    if (flags === 'e') text += ', bicie w przelocie';
+    else if (flags.includes('c')) text += ', bicie';
+    if (promotion) text += `, promocja: ${PIECE_NAMES[piece.color][promotion]}`;
+    return text;
   }
 
   function renderHistory() {
@@ -191,6 +203,7 @@
     selected = null;
     targets = [];
     lastMove = null;
+    botMoveElement.textContent = '';
 
     startedAt = Date.now();
     turnStartedAt = startedAt;
@@ -263,6 +276,7 @@
 
     const mover = game.turn();
     const moverTime = timeLeft(mover);
+    const piece = pieceAt(from);
     const victim = pieceAt(to);
     const move = game.move({ from, to, promotion });
     if (!move) return;
@@ -274,6 +288,7 @@
     if (victim) captured[victim.color].push(victim.type);
     else if (move.flags === 'e') captured[game.turn()].push('p');
 
+    if (mover !== playerColor) botMoveElement.textContent = botMoveText(move, piece);
     lastMove = move;
     selected = null;
     targets = [];
