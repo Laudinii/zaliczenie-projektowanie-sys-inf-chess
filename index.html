@@ -47,7 +47,30 @@
   <main class="site-main">
     <section class="panel" id="graj" role="tabpanel" aria-labelledby="tab-graj" tabindex="0">
       <h2>Graj</h2>
-      <p class="placeholder">Tu pojawi się plansza i ustawienia partii.</p>
+      <div class="game">
+        <div class="board-frame">
+          <div class="board-ranks" id="board-ranks" aria-hidden="true"></div>
+          <div class="board" id="board" role="group" aria-label="Szachownica"></div>
+          <div class="board-files" id="board-files" aria-hidden="true"></div>
+        </div>
+
+        <div class="game-panel">
+          <p class="game-status" id="game-status" role="status"></p>
+          <button class="game-button" type="button" id="flip-board">Obróć planszę</button>
+          <div>
+            <h3>Historia ruchów</h3>
+            <ol class="move-history" id="move-history" tabindex="0" aria-label="Historia ruchów"></ol>
+          </div>
+          <div>
+            <h3>Zbite białe figury</h3>
+            <div class="captured" id="captured-white" role="img"></div>
+          </div>
+          <div>
+            <h3>Zbite czarne figury</h3>
+            <div class="captured" id="captured-black" role="img"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="panel" id="ranking" role="tabpanel" aria-labelledby="tab-ranking" tabindex="0" hidden>
@@ -65,5 +88,11 @@
       <p class="placeholder">Tu pojawią się zasady gry i instrukcja obsługi.</p>
     </section>
   </main>
+
+  <dialog class="promotion" id="promotion-dialog" aria-labelledby="promotion-title">
+    <h2 id="promotion-title">Wybierz figurę</h2>
+    <div class="promotion__choices" id="promotion-choices"></div>
+    <button class="game-button" type="button" id="promotion-cancel">Anuluj</button>
+  </dialog>
 </body>
 </html>

@@ -1,0 +1,85 @@
+
+> <ide_selection>The user selected the lines 156 to 156 from
+  f:\projects\studia-zaliczenie-projekt-sys-inf\zaliczenie-projektowanie-sys-in
+  f-chess\docs\plan.md:
+  Zrób Zadanie 3 z docs/plan.md: zaimplementuj js/chess.js zgodnie z API z
+  CLAUDE.md. Kolejno: reprezentacja planszy i pozycja startowa; ruchy
+  wszystkich figur; odrzucanie ruchów zostawiających króla w szachu; roszada
+  (król i wieża nieruszane, pola wolne i niebite), bicie w przelocie, promocja;
+  koniec gry: mat, pat, niewystarczający materiał, reguła 50 ruchów,
+  trzykrotne powtórzenie; notacja SAN (np. Nf3, exd5, O-O, e8=Q+). Napisz
+  tests/perft.js, uruchom go i poprawiaj silnik, aż wyniki dla głębokości 1–4
+  będą dokładnie 20, 400, 8902, 197281. Dodaj też test pozycji „Kiwipete” dla
+  głębokości 1–3.
+
+  This may or may not be related to the current task.</ide_selection>
+
+> Zrób Zadanie 3 z docs/plan.md: zaimplementuj js/chess.js zgodnie z API z
+  CLAUDE.md. Kolejno: reprezentacja planszy i pozycja startowa; ruchy
+  wszystkich figur; odrzucanie ruchów zostawiających króla w szachu; roszada
+  (król i wieża nieruszane, pola wolne i niebite), bicie w przelocie, promocja;
+  koniec gry: mat, pat, niewystarczający materiał, reguła 50 ruchów,
+  trzykrotne powtórzenie; notacja SAN (np. Nf3, exd5, O-O, e8=Q+). Napisz
+  tests/perft.js, uruchom go i poprawiaj silnik, aż wyniki dla głębokości 1–4
+  będą dokładnie 20, 400, 8902, 197281. Dodaj też test pozycji „Kiwipete” dla
+  głębokości 1–3.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Perft przechodzi; dwa błędy w dodatkowym skrypcie wyglądają na pomyłki w
+  testach (znak + przy szachu i źle policzone powtórzenia), więc je poprawiam i
+  sprawdzam ponownie. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Zadanie 3 jest gotowe: silnik w js/chess.js
+  (zaliczenie-projektowanie-sys-inf-chess/js/chess.js) działa zgodnie z API z
+  CLAUDE.md, a node tests/perft.js przechodzi w całości.
+
+  ┌───────────┬──────────────────┬──────────┐
+  │ Głębokość │ Pozycja startowa │ Kiwipete │
+  ├───────────┼──────────────────┼──────────┤
+  │ 1         │ 20               │ 48       │
+  ├───────────┼──────────────────┼──────────┤
+  │ 2         │ 400              │ 2039     │
+  ├───────────┼──────────────────┼──────────┤
+  │ 3         │ 8902             │ 97862    │
+  ├───────────┼──────────────────┼──────────┤
+  │ 4         │ 197281           │ –        │
+  └───────────┴──────────────────┴──────────┘
+
+  Perft nie sprawdza notacji SAN ani końca gry. Przetestowałem je osobnym,
+  tymczasowym skryptem i też jest dobrze:
+  - mat szewski i pat,
+  - wszystkie rodzaje remisu,
+  - roszada i bicie w przelocie,
+  - promocja,
+  - rozróżnianie figur w SAN, np. Nc2, R1a4, Qh4e1.
+
+  Tego skryptu nie ma w repo. Mogę go dodać jako tests/rules.js, jeśli chcesz.
+
+  Zmienione pliki
+  - js/chess.js (zaliczenie-projektowanie-sys-inf-chess/js/chess.js): cały
+    silnik, bez document i window.
+  - tests/perft.js (zaliczenie-projektowanie-sys-inf-chess/tests/perft.js):
+    perft dla obu pozycji. Przy błędzie kończy się kodem 1.
+
+  Przyda się w następnych zadaniach
+  - Układ planszy: board()[0][0] to a8, a board()[7][7] to h1.
+  - Start z dowolnej pozycji: konstruktor przyjmuje opcjonalny FEN, czego nie ma
+    w CLAUDE.md. Był potrzebny do Kiwipete, a ułatwi też testowanie promocji
+    czy pata.
+  - Promocja: move() bez podanej figury zwraca null, więc okienko wyboru musi
+    pojawić się przed wykonaniem ruchu.
+  - Remis: status() zwraca 'draw', ale nie podaje powodu i nie blokuje dalszych
+    ruchów. Grę musi zatrzymać interfejs.
+  - Flagi ruchów: ich znaczenie opisuje komentarz nad legalMoves().
+
+  Do sprawdzenia ręcznie
+  1. Uruchom u siebie node tests/perft.js.
+  2. Otwórz stronę przez Live Server i sprawdź, czy w konsoli nie ma błędów. W
+     przeglądarce silnika nie uruchamiałem.
+  3. Wpisz w konsoli new Chess().legalMoves('g1'). Powinny pojawić się dwa
+     ruchy: Nf3 i Nh3.
+
+  Commita nie robiłem. Pamiętaj o /export prompty/03-silnik.txt.

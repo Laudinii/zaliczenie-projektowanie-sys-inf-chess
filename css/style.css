@@ -13,6 +13,13 @@
 
   --square-light: #e6eadd;
   --square-dark: #7b9a83;
+  --piece-white: #ffffff;
+  --piece-black: #17201b;
+  --mark-last: rgb(226 190 60 / 45%);
+  --mark-selected: rgb(226 160 30 / 75%);
+  --mark-check: rgb(214 48 40 / 90%);
+  --mark-target: rgb(20 45 33 / 50%);
+  --backdrop: rgb(10 16 13 / 55%);
 
   --font-body: system-ui, "Segoe UI", Roboto, sans-serif;
   --font-title: Georgia, "Times New Roman", serif;
@@ -32,6 +39,13 @@
 
   --square-light: #b7c4b7;
   --square-dark: #56745f;
+  --piece-white: #f6f8f5;
+  --piece-black: #121815;
+  --mark-last: rgb(214 176 50 / 45%);
+  --mark-selected: rgb(222 156 36 / 75%);
+  --mark-check: rgb(208 44 38 / 90%);
+  --mark-target: rgb(12 28 20 / 55%);
+  --backdrop: rgb(0 0 0 / 65%);
 }
 
 *,
