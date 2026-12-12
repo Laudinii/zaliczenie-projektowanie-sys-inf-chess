@@ -40,8 +40,8 @@
       <div class="tabs" role="tablist" aria-label="Sekcje strony">
         <button class="tab" type="button" role="tab" id="tab-graj" aria-controls="graj" aria-selected="true">Graj</button>
         <button class="tab" type="button" role="tab" id="tab-ranking" aria-controls="ranking" aria-selected="false" tabindex="-1">Ranking</button>
-        <button class="tab" type="button" role="tab" id="tab-kod" aria-controls="kod" aria-selected="false" tabindex="-1">Kod i prompty</button>
         <button class="tab" type="button" role="tab" id="tab-zasady" aria-controls="zasady" aria-selected="false" tabindex="-1">Zasady</button>
+        <button class="tab" type="button" role="tab" id="tab-kod" aria-controls="kod" aria-selected="false" tabindex="-1">Kod i prompty</button>
       </div>
 
       <button class="theme-toggle" type="button" id="theme-toggle">Tryb nocny</button>
@@ -98,6 +98,13 @@
             <p class="game-hint">Poziom, kolor i czas zmienią się po kliknięciu „Nowa gra”.</p>
             <button class="game-button game-button--primary" type="button" id="new-game">Nowa gra</button>
             <button class="game-button" type="button" id="resign">Poddaj się</button>
+          </div>
+          <div>
+            <label class="learning__toggle">
+              <input type="checkbox" id="learning-mode" autocomplete="off">
+              Tryb nauki (podpowiada dobry ruch)
+            </label>
+            <p class="learning__hint" id="learning-hint" role="status" hidden></p>
           </div>
           <button class="game-button" type="button" id="flip-board">Obróć planszę</button>
           <div>
@@ -177,31 +184,6 @@
           </table>
         </div>
       </div>
-    </section>
-
-    <section class="panel" id="kod" role="tabpanel" aria-labelledby="tab-kod" tabindex="0" hidden>
-      <h2>Kod i prompty</h2>
-
-      <h3>Kod strony</h3>
-      <div class="code-files" id="code-files" role="group" aria-label="Plik do podglądu"></div>
-      <p class="code-message" id="code-message" role="status" hidden></p>
-      <div class="code-viewer" id="code-viewer" hidden>
-        <div class="code-viewer__bar">
-          <span class="code-viewer__name" id="code-name"></span>
-          <button class="game-button" type="button" id="code-copy" aria-live="polite">Kopiuj</button>
-        </div>
-        <pre class="code-viewer__pre" id="code-pre" tabindex="0" role="region" aria-labelledby="code-name"></pre>
-      </div>
-
-      <h3>Historia promptów</h3>
-      <div class="prompt-toolbar">
-        <label class="prompt-search">Szukaj w rozmowach
-          <input class="game-button" type="search" id="prompt-search" autocomplete="off" spellcheck="false">
-        </label>
-        <button class="game-button" type="button" id="prompt-toggle">Rozwiń wszystko</button>
-      </div>
-      <p class="prompt-status" id="prompt-status" role="status"></p>
-      <div id="prompt-sessions"></div>
     </section>
 
     <section class="panel" id="zasady" role="tabpanel" aria-labelledby="tab-zasady" tabindex="0" hidden>
@@ -459,6 +441,7 @@
         <li>Poczekaj na odpowiedź bota. Ostatni ruch jest podświetlony, a król w szachu ma czerwone tło.</li>
       </ol>
       <p>Możesz też grać z klawiatury: przejdź na planszę klawiszem Tab, po polach chodź strzałkami, a figurę i pole docelowe wybieraj Enterem.</p>
+      <p>Pole „Tryb nauki” włącza podpowiedzi. Przed każdym Twoim ruchem komputer szuka dobrego posunięcia, opisuje je w panelu i zaznacza na planszy niebieską ramką: pole figury i pole, na które warto nią ruszyć. Możesz zagrać inaczej, a tryb włączyć lub wyłączyć w dowolnej chwili partii.</p>
       <p>Ruchu nie da się cofnąć. Przycisk „Obróć planszę” zmienia tylko widok, a „Poddaj się” kończy partię przegraną. Przy grze na czas przegrywa ten, komu skończy się zegar.</p>
 
       <h4 id="zasady-poziomy">Poziomy bota i punkty w rankingu</h4>
@@ -501,6 +484,31 @@
         </table>
       </div>
       <p>Wynik zapisuje się sam po zakończeniu partii i od razu trafia do zakładki <a href="#ranking">Ranking</a>. Partia przerwana przez „Nowa gra” albo odświeżenie strony się nie liczy. Ranking jest zapisany tylko w tej przeglądarce.</p>
+    </section>
+
+    <section class="panel" id="kod" role="tabpanel" aria-labelledby="tab-kod" tabindex="0" hidden>
+      <h2>Kod i prompty</h2>
+
+      <h3>Kod strony</h3>
+      <div class="code-files" id="code-files" role="group" aria-label="Plik do podglądu"></div>
+      <p class="code-message" id="code-message" role="status" hidden></p>
+      <div class="code-viewer" id="code-viewer" hidden>
+        <div class="code-viewer__bar">
+          <span class="code-viewer__name" id="code-name"></span>
+          <button class="game-button" type="button" id="code-copy" aria-live="polite">Kopiuj</button>
+        </div>
+        <pre class="code-viewer__pre" id="code-pre" tabindex="0" role="region" aria-labelledby="code-name"></pre>
+      </div>
+
+      <h3>Historia promptów</h3>
+      <div class="prompt-toolbar">
+        <label class="prompt-search">Szukaj w rozmowach
+          <input class="game-button" type="search" id="prompt-search" autocomplete="off" spellcheck="false">
+        </label>
+        <button class="game-button" type="button" id="prompt-toggle">Rozwiń wszystko</button>
+      </div>
+      <p class="prompt-status" id="prompt-status" role="status"></p>
+      <div id="prompt-sessions"></div>
     </section>
   </main>
 

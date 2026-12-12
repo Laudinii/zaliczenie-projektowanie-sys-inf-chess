@@ -23,7 +23,7 @@ function createPiece({ type, color }) {
 }
 
 // Wypełnia podane elementy polami i opisami, a potem zwraca funkcję rysującą:
-// render(game, { flipped, selected, targets, lastMove }).
+// render(game, { flipped, selected, targets, lastMove, hint }).
 function createBoardView({ boardElement, ranksElement, filesElement, onSquareClick }) {
   // Przyciski powstają raz. Przy obrocie zmienia się tylko to, które pole pokazują,
   // dzięki czemu fokus klawiatury nie ginie po każdym ruchu.
@@ -57,7 +57,7 @@ function createBoardView({ boardElement, ranksElement, filesElement, onSquareCli
     if (row >= 0 && row < 8 && col >= 0 && col < 8) squareButtons[row * 8 + col].focus();
   });
 
-  return function render(game, { flipped = false, selected = null, targets = [], lastMove = null } = {}) {
+  return function render(game, { flipped = false, selected = null, targets = [], lastMove = null, hint = null } = {}) {
     const board = game.board();
     const checkedColor = game.inCheck() ? game.turn() : null;
 
@@ -72,6 +72,8 @@ function createBoardView({ boardElement, ranksElement, filesElement, onSquareCli
 
       const classes = ['square', (row + col) % 2 ? 'square--dark' : 'square--light'];
       if (lastMove && (square === lastMove.from || square === lastMove.to)) classes.push('square--last');
+      const isHint = Boolean(hint) && (square === hint.from || square === hint.to);
+      if (isHint) classes.push('square--hint');
       if (square === selected) {
         classes.push('square--selected');
         setTabStop(button);
@@ -81,6 +83,7 @@ function createBoardView({ boardElement, ranksElement, filesElement, onSquareCli
 
       let label = `${square}, ${piece ? PIECE_NAMES[piece.color][piece.type] : 'puste pole'}`;
       if (target) label += isCapture ? ', możliwe bicie' : ', możliwy ruch';
+      if (isHint) label += square === hint.from ? ', podpowiedź: rusz tę figurę' : ', podpowiedź: ruch na to pole';
 
       button.className = classes.join(' ');
       button.dataset.square = square;

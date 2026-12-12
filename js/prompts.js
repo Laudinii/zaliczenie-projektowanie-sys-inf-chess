@@ -510,4 +510,93 @@ Commita nie robiłem. Po eksporcie tej sesji do prompty/ trzeba jeszcze zaktuali
       },
     ],
   },
+  {
+    id: '10-review',
+    title: 'Szlify i testy',
+    date: '2026-12-12',
+    model: 'Claude Opus 5.5',
+    tool: 'Claude Code (VS Code)',
+    goal: 'Sprawdzić responsywność, dostępność i błędy w całym projekcie, a potem poprawić znalezione problemy.',
+    chats: [
+      {
+        role: 'user',
+        content: `Zrób Zadanie 10 z docs/plan.md: przejrzyj cały projekt. Sprawdź responsywność (telefon, tablet, desktop), dostępność (obsługa klawiaturą, aria-label, kontrast w obu motywach), błędy w konsoli i zgodność z zasadami z CLAUDE.md. Uruchom wszystkie testy w tests/. Wypisz listę znalezionych problemów, a potem je popraw. Na koniec przygotuj listę rzeczy do sprawdzenia ręcznie w przeglądarce.`,
+      },
+      {
+        role: 'assistant',
+        content: `Zaczynam od rozpoznania projektu.`,
+      },
+      {
+        role: 'assistant',
+        content: `Testy w Node przechodzą, kod jest przeczytany. Teraz audyt w prawdziwym Chrome (headless, osobny profil): układ w 8 rozmiarach, kontrast, nazwy dostępne, klawiatura i konsola.`,
+      },
+      {
+        role: 'assistant',
+        content: `Główne problemy są już jasne. Zanim je poprawię, sprawdzam kontrasty nowych kolorów oraz metadane sesji 08 i 09, których brakuje w prompts.js.`,
+      },
+      {
+        role: 'assistant',
+        content: `Znalazłem dziewięć problemów (kontrast, klawiatura, czytniki ekranu, tabele, linki, brakujące sesje i niewidoczne znaki); zaczynam od ich poprawek.`,
+      },
+      {
+        role: 'assistant',
+        content: `Poprawki są wprowadzone, a Tab w diagramach znowu zatrzymuje się na zaznaczonej figurze. Teraz przechodzę w Chrome przez scenariusze z listy testów ręcznych, używając bota do zadanych ruchów.`,
+      },
+      {
+        role: 'assistant',
+        content: `Zadanie 10 jest gotowe: znalazłem 9 problemów i wszystkie poprawiłem. perft.js i ai.js przechodzą w całości. W konsoli Chrome nie ma błędów, także po otwarciu przez file://. Nie znalazłem naruszeń zasad technicznych z CLAUDE.md.
+
+Co poprawiłem
+
+\`\`\`
+┌───────────────────────────────────────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────┐
+│ Problem                                                               │ Poprawka                                                                          │
+├───────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ Plansza w grze miała 64 przystanki Tab i nie działały strzałki        │ Jeden Tab na planszę, po polach chodzi się strzałkami, wybiera Enterem            │
+├───────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ Czytnik ekranu nie podawał ruchu bota                                 │ Ukryty komunikat, np. „Bot: czarny pion z e7 na e5”                               │
+├───────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ Słabo widoczne kropki i obwódki ruchów na ciemnych polach (ok. 2,1:1) │ Co najmniej 3,1:1 w obu motywach                                                  │
+├───────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ Zaznaczonego króla w szachu nie dało się odróżnić                     │ Zaznaczone pole ma ciemną ramkę                                                   │
+├───────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ Blade ramki pól formularza i podpowiedź „Gracz” w trybie nocnym       │ Nowa zmienna --border-field i ciemniejszy lub jaśniejszy kolor zależnie od motywu │
+├───────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ Przewijane tabele bez dostępu z klawiatury                            │ Można na nie wejść Tabem, mają też nazwy dla czytnika                             │
+├───────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ Za niskie linki w spisie treści (21 px)                               │ 30 px                                                                             │
+├───────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ Brak sesji 08 i 09 w zakładce „Kod i prompty”                         │ Dodane z eksportów; tytuły i cele napisałem sam                                   │
+├───────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ Niewidoczne znaki Unicode w kodzie figur                              │ Zapis \\uFE0E                                                                      │
+└───────────────────────────────────────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────┘
+\`\`\`
+
+Co sprawdziłem w Chrome
+
+- Układ: 8 rozmiarów ekranu od 320 do 1920 px, nic nie wychodzi poza ekran.
+- Partie z podstawionym botem: mat w obie strony, pat, obie roszady, bicie w przelocie, promocja na skoczka, koniec czasu i poddanie.
+- Prawdziwy bot: tylko jego pierwszy ruch, na każdym poziomie i w obu kolorach.
+
+Nie zmieniałem żółtego podświetlenia ostatniego ruchu. Ma niski kontrast, ale ten sam ruch widać w historii.
+
+Zmienione pliki: index.html, CLAUDE.md, oba pliki CSS oraz board-view.js, game.js, rules.js i prompts.js w js/. Commita nie robiłem.
+
+Do sprawdzenia ręcznie
+
+- [ ] Cała partia z prawdziwym botem na każdym poziomie, białymi i czarnymi
+- [ ] Prawdziwy telefon i tablet: dotyk, obrót ekranu, wygląd figur (szczególnie iPhone)
+- [ ] Firefox lub Safari, bo testowałem tylko w Chrome
+- [ ] Partia samą klawiaturą, także wybór figury przy promocji
+- [ ] Czytnik ekranu (np. Narrator, Win+Ctrl+Enter): czy czyta ruch bota
+- [ ] Zegar po przełączeniu karty na minutę
+- [ ] Motyw i zakładka po odświeżeniu, bez mignięcia złego koloru
+- [ ] Filtry, sortowanie i „Wyczyść ranking”
+- [ ] „Kopiuj” w podglądzie kodu: wklej do edytora
+- [ ] GitHub Pages po wypchnięciu: gra, podgląd kodu, konsola
+
+Po eksporcie tej sesji do prompty/ trzeba dopisać ją do js/prompts.js.`,
+      },
+    ],
+  },
 ];

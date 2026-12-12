@@ -2,12 +2,12 @@
 
 ## Opis
 Statyczna strona z grą w szachy przeciwko botowi. 4 zakładki: Graj, Ranking,
-Kod i prompty, Zasady. Przełącznik dzień/noc. Plan zadań: docs/plan.md.
+Zasady, Kod i prompty. Przełącznik dzień/noc. Plan zadań: docs/plan.md.
 
 ## Zasady techniczne
 - Tylko HTML, CSS i vanilla JS. Bez frameworków, bundlerów i zależności npm.
 - Klasyczne `<script defer>` (bez modułów ES), kolejność ładowania w index.html.
-- Jedyna biblioteka z CDN: highlight.js (podgląd kodu w zakładce 3).
+- Jedyna biblioteka z CDN: highlight.js (podgląd kodu w zakładce Kod i prompty).
 - Kolory wyłącznie przez zmienne CSS z `:root` i `[data-theme="dark"]`.
 - Dane z zewnątrz (prompty, nicki) wstawiaj przez `textContent`, nigdy przez `innerHTML`.
 - Klucze localStorage z prefiksem `szachy.`.
@@ -35,7 +35,7 @@ bestMove(game, level);     // level: 'easy' | 'medium' | 'hard'; ruch albo null 
 
 // board-view.js (wspólne rysowanie planszy dla game.js i rules.js)
 const render = createBoardView({boardElement, ranksElement, filesElement, onSquareClick});
-render(game, {flipped, selected, targets, lastMove});  // targets z legalMoves()
+render(game, {flipped, selected, targets, lastMove, hint});  // targets z legalMoves(), hint = ruch z trybu nauki
 createPiece({type, color}); PIECE_NAMES[color][type];
 // Klawiatura jest tutaj, wspólna dla wszystkich plansz: Tab raz na planszę, strzałki po polach.
 

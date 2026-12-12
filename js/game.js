@@ -7,7 +7,10 @@
   const CAPTURED_ORDER = 'qrbnp';
   const BOT_DELAY = { min: 300, max: 600 }; // ms
   const LEVEL_NAMES = { easy: 'łatwy', medium: 'średni', hard: 'trudny' };
+  const HINT_LEVEL = 'hard'; // podpowiedź jest zawsze najlepsza, niezależnie od poziomu bota
+  const HINT_DELAY = 50; // ms, żeby plansza zdążyła się odświeżyć, gdy nie ma Workera
   const NICK_KEY = 'szachy.nick';
+  const LEARNING_KEY = 'szachy.learning';
   const DEFAULT_NICK = 'Gracz';
   const CLOCK_REFRESH = 200; // ms, tylko odświeżanie; czas liczy się z Date.now()
   const LOW_TIME = 30000; // ms
@@ -25,6 +28,8 @@
   const levelSelect = document.getElementById('bot-level');
   const colorSelect = document.getElementById('player-color');
   const timeSelect = document.getElementById('time-limit');
+  const learningCheckbox = document.getElementById('learning-mode');
+  const hintElement = document.getElementById('learning-hint');
   const resignButton = document.getElementById('resign');
   const playerBars = ['player-top', 'player-bottom'].map((id) => {
     const bar = document.getElementById(id);
@@ -50,6 +55,8 @@
   let selected = null; // nazwa zaznaczonego pola, np. 'e2'
   let targets = []; // legalne ruchy zaznaczonej figury
   let lastMove = null;
+  let hint = null; // ruch sugerowany w trybie nauki
+  let hintRequest = null; // znacznik trwającego liczenia podpowiedzi
 
   // --- Rysowanie ---
 
@@ -65,7 +72,7 @@
 
   function renderBoard() {
     boardElement.classList.toggle('board--locked', !isPlayerTurn());
-    drawBoard(game, { flipped, selected, targets, lastMove });
+    drawBoard(game, { flipped, selected, targets, lastMove, hint });
   }
 
   function statusText() {
@@ -93,11 +100,11 @@
     return '50 ruchów bez bicia i ruchu pionem.';
   }
 
-  // Opis ruchu bota dla czytnika ekranu. Na planszy widać go jako podświetlenie.
-  function botMoveText({ from, to, flags, promotion }, piece) {
-    if (flags === 'k') return 'Bot: krótka roszada';
-    if (flags === 'q') return 'Bot: długa roszada';
-    let text = `Bot: ${PIECE_NAMES[piece.color][piece.type]} z ${from} na ${to}`;
+  // Opis ruchu bota (dla czytnika ekranu) i podpowiedzi w trybie nauki.
+  function moveText({ from, to, flags, promotion }, piece) {
+    if (flags === 'k') return 'krótka roszada';
+    if (flags === 'q') return 'długa roszada';
+    let text = `${PIECE_NAMES[piece.color][piece.type]} z ${from} na ${to}`;
     if (flags === 'e') text += ', bicie w przelocie';
     else if (flags.includes('c')) text += ', bicie';
     if (promotion) text += `, promocja: ${PIECE_NAMES[piece.color][promotion]}`;
@@ -211,6 +218,7 @@
     if (timeLimit) clockTimer = setInterval(tick, CLOCK_REFRESH);
 
     render();
+    updateHint();
     if (isBotTurn()) playBotMove();
   }
 
@@ -226,6 +234,7 @@
     selected = null;
     targets = [];
     render();
+    updateHint();
 
     saveResult({
       nick: nick(),
@@ -288,7 +297,7 @@
     if (victim) captured[victim.color].push(victim.type);
     else if (move.flags === 'e') captured[game.turn()].push('p');
 
-    if (mover !== playerColor) botMoveElement.textContent = botMoveText(move, piece);
+    if (mover !== playerColor) botMoveElement.textContent = `Bot: ${moveText(move, piece)}`;
     lastMove = move;
     selected = null;
     targets = [];
@@ -296,6 +305,7 @@
     const status = game.status();
     if (status === 'playing') {
       render();
+      updateHint();
       if (isBotTurn()) playBotMove();
     } else if (status === 'checkmate') {
       finishGame(mover === playerColor ? 'win' : 'loss', 'checkmate');
@@ -319,13 +329,14 @@
   let botWorker = null;
   let workerAvailable = true;
 
-  // Przerywa liczenie, żeby odpowiedź na starą partię nie trafiła do nowej.
+  // Przerywa liczenie (ruchu bota albo podpowiedzi), żeby odpowiedź na starą pozycję
+  // nie trafiła do nowej.
   function stopBot() {
     if (botWorker) botWorker.terminate();
     botWorker = null;
   }
 
-  function computeBotMove() {
+  function computeMove(level) {
     if (!botWorker && workerAvailable) botWorker = createBotWorker();
     if (!botWorker) return Promise.resolve(bestMove(game, level));
     return new Promise((resolve) => {
@@ -345,8 +356,35 @@
     const delay = BOT_DELAY.min + Math.random() * (BOT_DELAY.max - BOT_DELAY.min);
     await new Promise((resolve) => setTimeout(resolve, delay));
     if (isStale()) return;
-    const move = await computeBotMove();
+    const move = await computeMove(level);
     if (!isStale()) playMove(move);
+  }
+
+  // --- Tryb nauki ---
+
+  // Usuwa starą podpowiedź i, jeśli trzeba, liczy nową. Wywoływana po każdej zmianie
+  // pozycji i po przełączeniu trybu. Gracz może ruszyć się, nie czekając na wynik.
+  async function updateHint() {
+    // Worker jest wspólny z botem, więc przerywamy go tylko wtedy, gdy liczy podpowiedź.
+    if (hintRequest) stopBot();
+    hintRequest = null;
+    hint = null;
+    hintElement.hidden = !learningCheckbox.checked;
+    hintElement.textContent = '';
+    renderBoard();
+    if (!learningCheckbox.checked || !isPlayerTurn()) return;
+
+    const request = {};
+    hintRequest = request;
+    hintElement.textContent = 'Szukam dobrego ruchu…';
+    await new Promise((resolve) => setTimeout(resolve, HINT_DELAY));
+    if (hintRequest !== request) return;
+    const move = await computeMove(HINT_LEVEL);
+    if (hintRequest !== request) return;
+    hintRequest = null;
+    hint = move;
+    hintElement.textContent = `Podpowiedź: ${moveText(move, pieceAt(move.from))}`;
+    renderBoard();
   }
 
   // --- Promocja ---
@@ -392,6 +430,22 @@
       localStorage.setItem(NICK_KEY, nickInput.value.trim());
     } catch (e) {
       // Nick działa do odświeżenia strony.
+    }
+  });
+
+  try {
+    learningCheckbox.checked = localStorage.getItem(LEARNING_KEY) === 'true';
+  } catch (e) {
+    // Bez localStorage tryb nauki jest po odświeżeniu wyłączony.
+  }
+
+  // Tryb nauki też działa od razu, w trwającej partii.
+  learningCheckbox.addEventListener('change', () => {
+    updateHint();
+    try {
+      localStorage.setItem(LEARNING_KEY, String(learningCheckbox.checked));
+    } catch (e) {
+      // Wybór działa do odświeżenia strony.
     }
   });
 

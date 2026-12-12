@@ -124,6 +124,11 @@
   background-image: radial-gradient(circle, var(--mark-check) 35%, transparent 75%);
 }
 
+/* Podpowiedź w trybie nauki. Dwa kolory ramki, żeby była widoczna na każdym polu. */
+.square--hint {
+  box-shadow: inset 0 0 0 0.9cqi var(--mark-hint), inset 0 0 0 1.3cqi var(--piece-white);
+}
+
 /* Ramka odróżnia zaznaczenie nie tylko kolorem, także u króla w szachu. */
 .square--selected {
   box-shadow: inset 0 0 0 0.6cqi var(--piece-black);
@@ -242,6 +247,27 @@
   margin: 0;
   color: var(--text-muted);
   font-size: 0.9rem;
+}
+
+.learning__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+
+.learning__toggle input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Stałe dwa wiersze, żeby panel nie skakał przy zmianie podpowiedzi. */
+.learning__hint {
+  min-height: 3.2em;
+  margin: 0.35rem 0 0;
 }
 
 .move-history {
